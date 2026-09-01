@@ -1,0 +1,17 @@
+{
+  "name": "razex-task-manager",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.0",
+  "scripts": {
+    "check": "bun run check:client && bun run check:server",
+    "check:client": "bun run --cwd client lint && bun run --cwd client build",
+    "check:server": "bun run --cwd server check",
+    "dev:client": "bun run --cwd client dev",
+    "dev:server": "bun run --cwd server dev",
+    "test": "bun run --cwd server test"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  }
+}

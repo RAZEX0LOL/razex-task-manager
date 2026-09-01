@@ -1,0 +1,51 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: taskmanager-mongo
+    restart: unless-stopped
+    # MongoDB remains available only inside the application network.
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build:
+      context: ./server
+    container_name: taskmanager-server
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/task_manager
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      # Task attachments must survive image rebuilds.
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:8800:8800"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      args:
+        # The reverse proxy serves the client, API, WebSocket, and uploads
+        # through one origin, so the browser can use a relative API path.
+        VITE_APP_BASE_URL: /api
+    container_name: taskmanager-client
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3100:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:
+  uploads:
