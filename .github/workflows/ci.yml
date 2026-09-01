@@ -20,3 +20,7 @@ jobs:
       - run: bun install --cwd client --frozen-lockfile --ignore-scripts
       - run: bun install --cwd server --frozen-lockfile --ignore-scripts
       - run: bun run check
+      - run: bun audit --production
+        working-directory: client
+      - run: bun audit --production
+        working-directory: server
