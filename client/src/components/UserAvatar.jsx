@@ -23,7 +23,7 @@ const UserAvatar = () => {
       dispatch(logout());
 
       navigate("/log-in");
-    } catch (error) {
+    } catch {
       toast.error("Что-то пошло не так. Попробуйте еще раз.");
     }
   };

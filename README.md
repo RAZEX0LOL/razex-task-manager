@@ -13,11 +13,17 @@ identifiers are intentionally excluded.
 
 ## Product walkthrough
 
+The screenshots below show the public build with synthetic project data.
+
 ![Dashboard with delivery and acceptance metrics](docs/images/dashboard-overview.jpg)
 
 | Kanban workflow | Real-time team conversations |
 | --- | --- |
 | ![Kanban board with filters and priorities](docs/images/task-board.jpg) | ![Project conversation with multiple roles](docs/images/messages.jpg) |
+| **Portfolio overview** | **Client report** |
+| ![Delivery status across projects](docs/images/portfolio.jpg) | ![Progress, budget, and review status](docs/images/project-report.jpg) |
+
+[View the sign-in screen](docs/images/login.jpg)
 
 ## What it demonstrates
 
@@ -97,7 +103,7 @@ JWT, optional OpenAI API.
 Requirements:
 
 - Bun 1.4+
-- Node.js 20, 22, or 24
+- Node.js 22.12+ or 24 (CI uses Node.js 22)
 - MongoDB 7+
 
 Install dependencies:
