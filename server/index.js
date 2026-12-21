@@ -6,6 +6,8 @@ import { getServerConfig } from "./config.js";
 import dbConnection from "./utils/connectDB.js";
 import { initRealtime } from "./utils/realtime.js";
 import validateEnv from "./utils/validateEnv.js";
+import { startAutomationWorker } from "./utils/automation.js";
+import { startMeetingWorker } from "./utils/meetingWorker.js";
 
 validateEnv();
 
@@ -16,8 +18,9 @@ await dbConnection(config.mongodbUri);
 const app = createApp({ allowedOrigins: config.allowedOrigins });
 const server = http.createServer(app);
 const realtimeServer = initRealtime(server);
+const workers = [startAutomationWorker(), startMeetingWorker()];
 
-server.listen(config.port, () => {
+server.listen(config.port, process.env.HOST || undefined, () => {
   console.log(`Server listening on ${config.port} (REST + websocket)`);
 });
 
@@ -27,6 +30,7 @@ const shutdown = (signal) => {
   if (isShuttingDown) return;
 
   isShuttingDown = true;
+  workers.forEach(clearInterval);
   console.log(`${signal} received, shutting down gracefully`);
 
   realtimeServer.clients.forEach((socket) => {

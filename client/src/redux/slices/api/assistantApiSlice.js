@@ -4,10 +4,10 @@ import {apiSlice} from "../apiSlice";
 export const assistantApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     askAssistant: builder.mutation({
-      query: (message) => ({
+      query: (request) => ({
         url: ASSISTANT_URL,
         method: "POST",
-        body: { message },
+        body: typeof request === "string" ? { message: request } : request,
         credentials: "include",
       }),
     }),

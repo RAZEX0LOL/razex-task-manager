@@ -5,6 +5,7 @@ import {BiImages} from "react-icons/bi";
 import {
   FiAlertTriangle,
   FiCpu,
+  FiPaperclip,
   FiPlus,
   FiUserCheck,
 } from "react-icons/fi";
@@ -30,8 +31,8 @@ const LISTS = ["TODO", "IN PROGRESS", "COMPLETED"];
 const PRIORIRY = ["HIGH", "MEDIUM", "NORMAL", "LOW"];
 
 const MATCH_TONE = {
-  high: "border-emerald-700 bg-emerald-950/20 text-emerald-200",
-  medium: "border-amber-700 bg-amber-950/20 text-amber-200",
+  high: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200",
+  medium: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200",
   low: "border-line bg-surface-muted text-content-secondary",
 };
 
@@ -76,7 +77,7 @@ const DuplicateTasksModal = ({ duplicates, onClose }) => {
           {duplicates.map((duplicate) => (
             <div
               key={duplicate._id}
-              className='flex flex-col gap-3 rounded-md border border-line p-4 md:flex-row md:items-center md:justify-between'
+              className='flex flex-col gap-3 rounded-lg border border-line bg-surface-muted/30 p-4 md:flex-row md:items-center md:justify-between'
             >
               <div>
                 <p className='font-semibold text-content'>{duplicate.title}</p>
@@ -85,7 +86,7 @@ const DuplicateTasksModal = ({ duplicates, onClose }) => {
                 </p>
               </div>
               <button
-                className='rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+                className='ui-button ui-button-primary px-3 py-2'
                 onClick={() => {
                   navigate(`/task/${duplicate._id}`);
                   onClose();
@@ -108,12 +109,12 @@ const AssignmentCandidate = ({ candidate, isSelected, onAdd, onAssign }) => {
   const match = candidate.match || {};
 
   return (
-    <div className='rounded-md border border-line bg-surface-muted p-4'>
+    <div className='rounded-lg border border-line bg-surface p-4 shadow-sm'>
       <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
         <div>
           <div className='flex flex-wrap items-center gap-2'>
             <p className='font-semibold text-content'>{candidate.name}</p>
-            <span className='rounded-full bg-surface-muted px-2 py-0.5 text-xs text-content-secondary'>
+            <span className='rounded-md bg-surface-muted px-2 py-0.5 text-xs text-content-secondary'>
               {candidate.role}
             </span>
             <span
@@ -130,7 +131,7 @@ const AssignmentCandidate = ({ candidate, isSelected, onAdd, onAssign }) => {
 
         <div className='flex shrink-0 gap-2'>
           <button
-            className='inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500'
+            className='ui-button bg-emerald-600 px-3 py-2 text-white hover:bg-emerald-500'
             onClick={() => onAssign(candidate)}
             type='button'
           >
@@ -138,7 +139,7 @@ const AssignmentCandidate = ({ candidate, isSelected, onAdd, onAssign }) => {
             Назначить
           </button>
           <button
-            className='inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50'
+            className='ui-button ui-button-primary px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50'
             disabled={isSelected}
             onClick={() => onAdd(candidate)}
             type='button'
@@ -172,7 +173,7 @@ const AssignmentCandidate = ({ candidate, isSelected, onAdd, onAssign }) => {
           {skills.slice(0, 6).map((skill) => (
             <span
               key={skill}
-              className='rounded-full bg-blue-600/15 px-2 py-1 text-xs text-blue-200'
+              className='rounded-full bg-teal-600/15 px-2 py-1 text-xs text-teal-200'
             >
               {skill}
             </span>
@@ -181,7 +182,7 @@ const AssignmentCandidate = ({ candidate, isSelected, onAdd, onAssign }) => {
       )}
 
       {match.warnings?.length > 0 && (
-        <div className='mt-3 flex flex-col gap-1 text-xs text-amber-200'>
+        <div className='mt-3 flex flex-col gap-1 text-xs text-amber-700 dark:text-amber-200'>
           {match.warnings.map((warning) => (
             <span key={warning} className='inline-flex items-center gap-1'>
               <FiAlertTriangle />
@@ -223,19 +224,16 @@ const AssignmentAdvisor = ({
   const selectedIds = normalizeIds(selectedTeam);
 
   return (
-    <section className='rounded-md border border-line bg-surface p-4'>
+    <section className='border-y border-line py-4'>
       <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
         <div className='flex items-center gap-2 text-content'>
           <FiCpu />
           <div>
             <p className='font-semibold'>AI-рекомендации исполнителей</p>
-            <p className='text-sm text-content-muted'>
-              Система учитывает роль, навыки, текущую нагрузку и сроки.
-            </p>
           </div>
         </div>
         <button
-          className='rounded-md bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-60'
+          className='ui-button ui-button-secondary disabled:opacity-60'
           disabled={isLoading}
           onClick={onSuggest}
           type='button'
@@ -247,10 +245,10 @@ const AssignmentAdvisor = ({
       {analysis && (
         <div className='mt-4 rounded-md border border-line bg-surface p-3'>
           <div className='flex flex-wrap gap-2 text-xs'>
-            <span className='rounded-full bg-blue-600/20 px-2 py-1 text-blue-200'>
+          <span className='rounded-md bg-teal-100 px-2 py-1 text-teal-700 dark:bg-teal-500/20 dark:text-teal-200'>
               Роль: {analysis.recommendedRole}
             </span>
-            <span className='rounded-full bg-emerald-600/20 px-2 py-1 text-emerald-200'>
+            <span className='rounded-md bg-emerald-100 px-2 py-1 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200'>
               Уверенность: {formatPercent(analysis.confidence)}
             </span>
             <span className='rounded-full bg-surface-muted px-2 py-1 text-content-secondary'>
@@ -274,7 +272,7 @@ const AssignmentAdvisor = ({
       )}
 
       {suggestion?.noCandidates && (
-        <div className='mt-4 rounded-md border border-amber-700 bg-amber-950/20 p-3 text-sm text-amber-100'>
+        <div className='mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100'>
           Подходящих кандидатов не найдено. Выберите исполнителя вручную.
         </div>
       )}
@@ -483,14 +481,14 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
         <form onSubmit={handleSubmit(handleOnSubmit)}>
           <Dialog.Title
             as='h2'
-            className='mb-4 text-base font-bold leading-6 text-content'
+            className='mb-4 text-xl font-bold leading-6 text-content'
           >
-            {task ? "ОБНОВИТЬ ЗАДАЧУ" : "ДОБАВИТЬ ЗАДАЧУ"}
+            {task ? "Обновить задачу" : "Добавить задачу"}
           </Dialog.Title>
 
           <div className='mt-2 flex flex-col gap-6'>
             <Textbox
-              className='w-full rounded'
+              className='w-full'
               error={errors.title ? errors.title.message : ""}
               label='Название'
               name='title'
@@ -502,9 +500,9 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
             />
 
             <div className='w-full'>
-              <p className='text-content'>Проект</p>
+              <p className='mb-1 text-sm font-medium text-content-secondary'>Проект</p>
               <select
-                className='w-full rounded border border-line bg-surface px-3 py-2.5 text-content outline-none 2xl:py-3'
+                className='ui-select'
                 onChange={(e) => setProject(e.target.value)}
                 value={project}
               >
@@ -536,7 +534,7 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
                 />
               </>
             ) : (
-              <p className='rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary'>
+              <p className='rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-content-secondary'>
                 {isClientRequest
                   ? "Заявка попадёт к менеджеру проекта — он назначит исполнителей и приоритет."
                   : "Задача будет закреплена за вами. Передать её другому может менеджер."}
@@ -544,7 +542,7 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
             )}
 
             {!isClientRequest && (
-              <div className='flex gap-4'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <SelectList
                   label='Этап задачи'
                   lists={LISTS}
@@ -560,10 +558,10 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
               </div>
             )}
 
-            <div className='flex gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4'>
               <div className='w-full'>
                 <Textbox
-                  className='w-full rounded'
+                  className='w-full'
                   error={errors.dueDate ? errors.dueDate.message : ""}
                   label='Срок (необязательно)'
                   name='dueDate'
@@ -575,7 +573,7 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
 
               <div className='w-full'>
                 <Textbox
-                  className='w-full rounded'
+                  className='w-full'
                   error={errors.estimateHours ? errors.estimateHours.message : ""}
                   label='Оценка, ч'
                   name='estimateHours'
@@ -591,7 +589,7 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
               {task && (
                 <div className='w-full'>
                   <Textbox
-                    className='w-full rounded'
+                    className='w-full'
                     error={errors.spentHours ? errors.spentHours.message : ""}
                     label='Затрачено, ч'
                     name='spentHours'
@@ -605,7 +603,7 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
               )}
               <div className='mt-4 flex w-full items-center'>
                 <label
-                  className='my-4 flex cursor-pointer items-center gap-2 rounded-md bg-surface-raised px-4 py-2 text-sm text-content hover:bg-surface-raised'
+                  className='ui-button ui-button-secondary my-4 cursor-pointer'
                   htmlFor='imgUpload'
                 >
                   <input
@@ -624,24 +622,24 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
 
             {(existingAssets.length > 0 || assets.length > 0) && (
               <div className='w-full'>
-                <p className='text-content'>Вложения</p>
+                <p className='text-sm font-medium text-content-secondary'>Вложения</p>
                 <div className='mt-2 flex flex-col gap-2'>
                   {existingAssets.map((asset) => (
                     <div
-                      className='flex items-center justify-between gap-3 rounded-md bg-surface-muted px-3 py-2 text-sm'
+                      className='flex items-center justify-between gap-3 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm'
                       key={asset}
                     >
                       <a
-                        className='truncate text-blue-300 hover:underline'
+                        className='flex min-w-0 items-center gap-2 truncate text-teal-600 hover:underline dark:text-teal-300'
                         href={resolveAssetUrl(asset)}
                         rel='noreferrer'
                         target='_blank'
                       >
-                        {isImageAsset(asset) ? "🖼 " : "📄 "}
+                        {isImageAsset(asset) ? <BiImages className='shrink-0' /> : <FiPaperclip className='shrink-0' />}
                         {getAssetName(asset)}
                       </a>
                       <button
-                        className='shrink-0 text-rose-400 hover:text-rose-300'
+                        className='shrink-0 text-rose-600 hover:text-rose-500 dark:text-rose-300'
                         onClick={() => removeExistingAsset(asset)}
                         type='button'
                       >
@@ -652,14 +650,14 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
 
                   {assets.map((file, index) => (
                     <div
-                      className='flex items-center justify-between gap-3 rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary'
+                      className='flex items-center justify-between gap-3 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-content-secondary'
                       key={`${file.name}-${index}`}
                     >
                       <span className='truncate'>
                         {file.name} · {Math.max(1, Math.round(file.size / 1024))} КБ
                       </span>
                       <button
-                        className='shrink-0 text-rose-400 hover:text-rose-300'
+                        className='shrink-0 text-rose-600 hover:text-rose-500 dark:text-rose-300'
                         onClick={() => removePendingAsset(index)}
                         type='button'
                       >
@@ -672,21 +670,21 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
             )}
 
             <div className='w-full'>
-              <p>Описание задачи</p>
+              <p className='mb-1 text-sm font-medium text-content-secondary'>Описание задачи</p>
               <textarea
-                className='w-full border border-line bg-transparent px-3 py-1.5 text-base text-content outline-none ring-blue-300 placeholder:text-content-secondary focus:ring-2 2xl:py-3'
+                className='ui-input min-h-28'
                 name='description'
                 {...register("description")}
               />
             </div>
 
             <div className='w-full'>
-              <p>
+              <p className='mb-1 text-sm font-medium text-content-secondary'>
                 Добавить ссылки,{" "}
                 <span className='text-content-secondary'>разделяя запятой (,)</span>
               </p>
               <textarea
-                className='w-full border border-line bg-transparent px-3 py-1.5 text-base text-content outline-none ring-blue-300 placeholder:text-content-secondary focus:ring-2 2xl:py-3'
+                className='ui-input min-h-20'
                 name='links'
                 {...register("links")}
               />
@@ -700,13 +698,13 @@ const AddTask = ({ open, setOpen, task, onCreated, defaultProjectId = "" }) => {
           ) : (
             <div className='mb-4 mt-6 flex flex-col gap-3 bg-surface sm:flex-row-reverse'>
               <Button
-                className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto'
+                className='bg-teal-600 px-8 text-white hover:bg-teal-500 sm:w-auto'
                 label='Сохранить'
                 type='submit'
               />
 
               <Button
-                className='bg-surface px-5 text-sm font-semibold text-content sm:w-auto'
+                className='ui-button-secondary px-5 sm:w-auto'
                 label='Отмена'
                 onClick={() => setOpen(false)}
                 type='button'

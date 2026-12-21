@@ -57,7 +57,7 @@ const ChangeTaskActions = ({ _id, stage }) => {
     {
       label: "К выполнению",
       stage: "todo",
-      icon: <TaskColor className='bg-blue-600' />,
+      icon: <TaskColor className='bg-teal-600' />,
       onClick: () => changeHanlder("todo"),
     },
     {
@@ -79,15 +79,15 @@ const ChangeTaskActions = ({ _id, stage }) => {
       <Menu as='div' className='relative inline-block text-left'>
         <Menu.Button
           className={clsx(
-            "inline-flex w-full items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-content-secondary "
+            "inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-content-secondary hover:bg-surface-muted hover:text-content"
           )}
         >
           <FaExchangeAlt />
-          <span>Изменить задачу</span>
+          <span>Изменить статус</span>
         </Menu.Button>
 
         <CustomTransition>
-          <Menu.Items className='absolute p-4 left-0 mt-2 w-40 divide-y divide-line rounded-md bg-surface shadow-lg ring-1 ring-black/5 focus:outline-none'>
+          <Menu.Items className='absolute left-0 z-30 mt-2 w-44 overflow-hidden rounded-lg border border-line bg-surface p-2 shadow-2xl focus:outline-none'>
             <div className='px-1 py-1 space-y-2'>
               {items.map((el) => (
                 <Menu.Item key={el.label} disabled={stage === el.stage}>
@@ -193,20 +193,20 @@ export default function TaskDialog({ task }) {
     <>
       <div className=''>
         <Menu as='div' className='relative inline-block text-left'>
-          <Menu.Button className='inline-flex w-full justify-center rounded-md px-4 py-2 text-sm font-medium text-content'>
+          <Menu.Button aria-label='Действия с задачей' title='Действия с задачей' className='ui-icon-button'>
             <BsThreeDots />
           </Menu.Button>
 
           <CustomTransition>
-            <Menu.Items className='absolute p-4 right-0 mt-2 w-56 origin-top-right divide-y divide-line rounded-md bg-surface shadow-lg ring-1 ring-black/5 focus:outline-none'>
-              <div className='px-1 py-1 space-y-2'>
+            <Menu.Items className='absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-lg border border-line bg-surface p-2 shadow-panel focus:outline-none'>
+              <div className='space-y-1'>
                 {visibleItems.map((el) => (
                   <Menu.Item key={el.label}>
                     {({ active }) => (
                       <button
                         onClick={el?.onClick}
                         className={`${
-                          active ? "bg-blue-500 text-white" : "text-content"
+                          active ? "bg-surface-muted text-content" : "text-content-secondary"
                         } group flex w-full items-center rounded-md px-2 py-2 text-sm`}
                       >
                         {el.icon}
@@ -218,20 +218,20 @@ export default function TaskDialog({ task }) {
               </div>
 
               {canUpdateProgress && (
-                <div className='px-1 py-1'>
+                <div className='border-t border-line px-1 py-1'>
                   <Menu.Item>
                     <ChangeTaskActions id={task._id} {...task} />
                   </Menu.Item>
                 </div>
               )}
 
-              {canEdit && <div className='px-1 py-1'>
+              {canEdit && <div className='border-t border-line px-1 py-1'>
                 <Menu.Item>
                   {({ active }) => (
                     <button
                       onClick={() => deleteClicks()}
                       className={`${
-                        active ? "bg-red-400 text-red-600" : "text-red-600"
+                        active ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300" : "text-rose-600 dark:text-rose-300"
                       } group flex w-full items-center rounded-md px-2 py-2 text-sm`}
                     >
                       <RiDeleteBin6Line

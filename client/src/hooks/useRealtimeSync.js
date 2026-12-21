@@ -10,6 +10,7 @@ import {
 // Событие приносит только сигнал, а данные подтягивает обычный запрос:
 // так не нужно дублировать логику доступа в сокете.
 const EVENT_TAGS = {
+  "meeting:changed": ["Meeting"],
   "task:changed": ["Task", "Project"],
   "conversation:message": ["Conversation"],
   // Беседу могли завести без первого сообщения — её тоже нужно показать.
@@ -43,7 +44,7 @@ const useRealtimeSync = () => {
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
         connectRealtime();
-        dispatch(apiSlice.util.invalidateTags(["Task", "Conversation", "Notification"]));
+        dispatch(apiSlice.util.invalidateTags(["Task", "Conversation", "Notification", "Meeting"]));
       }
     };
 

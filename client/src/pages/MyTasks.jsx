@@ -61,20 +61,20 @@ const groupTasks = (tasks) => {
 };
 
 const Metric = ({ icon, label, tone, value }) => (
-  <div className='rounded-md bg-surface p-4'>
+  <div className='ui-stat'>
     <div className='flex items-center justify-between gap-3'>
       <p className='text-xs text-content-muted'>{label}</p>
-      <span className={tone || "text-blue-400"}>{icon}</span>
+      <span className={tone || "text-teal-400"}>{icon}</span>
     </div>
     <p className='mt-2 text-2xl font-semibold text-content'>{value}</p>
   </div>
 );
 
 const TaskRow = ({ onMove, task }) => (
-  <div className='flex flex-col gap-3 rounded-md bg-surface p-4 md:flex-row md:items-center md:justify-between'>
+  <div className='ui-task-row'>
     <div className='min-w-0'>
       <Link
-        className='font-medium text-content hover:text-blue-400'
+        className='font-medium text-content hover:text-teal-400'
         to={`/task/${task._id}`}
       >
         {task.title}
@@ -95,7 +95,7 @@ const TaskRow = ({ onMove, task }) => (
     <div className='flex shrink-0 flex-wrap gap-2'>
       {task.stage !== "in progress" && (
         <button
-          className='rounded-md bg-surface-muted px-3 py-1.5 text-xs text-content-secondary hover:bg-surface-raised'
+          className='rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-content-secondary hover:bg-surface-muted'
           onClick={() => onMove(task, "in progress")}
           type='button'
         >
@@ -120,7 +120,7 @@ const Section = ({ accent, tasks, onMove, title }) => {
     <section>
       <h3
         className={clsx(
-          "mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide",
+          "mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-normal",
           accent || "text-content-secondary"
         )}
       >
@@ -174,12 +174,9 @@ const MyTasks = () => {
     <div className='flex w-full flex-col gap-6'>
       <div>
         <Title title='Мои задачи' />
-        <p className='mt-2 text-sm text-content-muted'>
-          Что требует внимания сегодня и на ближайшую неделю.
-        </p>
       </div>
 
-      <div className='grid grid-cols-2 gap-4 xl:grid-cols-4'>
+      <div className='grid grid-cols-2 border-y border-line py-3 xl:grid-cols-4'>
         <Metric icon={<FiInbox />} label='Активных' value={activeCount} />
         <Metric
           icon={<FiAlertTriangle />}
@@ -196,13 +193,13 @@ const MyTasks = () => {
         <Metric
           icon={<FiPlayCircle />}
           label='В работе'
-          tone='text-blue-400'
+          tone='text-teal-400'
           value={inProgress}
         />
       </div>
 
       {activeCount === 0 ? (
-        <div className='rounded-md bg-surface p-10 text-center'>
+        <div className='ui-card p-10 text-center'>
           <FiCheckCircle className='mx-auto mb-3 text-3xl text-emerald-500' />
           <p className='text-content'>Активных задач нет.</p>
           <p className='mt-1 text-sm text-content-muted'>
@@ -231,13 +228,13 @@ const MyTasks = () => {
 
       {completed.length > 0 && (
         <section>
-          <h3 className='mb-3 text-sm font-semibold uppercase tracking-wide text-content-secondary'>
+          <h3 className='mb-3 text-sm font-semibold uppercase tracking-normal text-content-secondary'>
             Недавно завершено
           </h3>
           <div className='flex flex-col gap-2'>
             {completed.slice(0, 5).map((task) => (
               <Link
-                className='flex items-center justify-between gap-3 rounded-md bg-surface px-4 py-3 text-sm hover:bg-surface-raised'
+                className='ui-card flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-surface-muted'
                 key={task._id}
                 to={`/task/${task._id}`}
               >

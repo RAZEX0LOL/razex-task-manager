@@ -40,7 +40,7 @@ const ChangePassword = ({ open, setOpen }) => {
         <form onSubmit={handleSubmit(handleOnSubmit)} className=''>
           <Dialog.Title
             as='h2'
-            className='text-base font-bold leading-6 text-content mb-4'
+            className='mb-4 text-xl font-bold leading-6 text-content'
           >
             Смена пароля
           </Dialog.Title>
@@ -50,7 +50,7 @@ const ChangePassword = ({ open, setOpen }) => {
               type='password'
               name='currentPassword'
               label='Текущий пароль'
-              className='w-full rounded'
+              className='w-full'
               register={register("currentPassword", {
                 required: "Текущий пароль обязателен!",
               })}
@@ -63,7 +63,7 @@ const ChangePassword = ({ open, setOpen }) => {
               type='password'
               name='password'
               label='Новый пароль'
-              className='w-full rounded'
+              className='w-full'
               register={register("password", {
                 required: "Новый пароль обязателен!",
                 minLength: {
@@ -78,7 +78,7 @@ const ChangePassword = ({ open, setOpen }) => {
               type='password'
               name='cpass'
               label='Подтверждение нового пароля'
-              className='w-full rounded'
+              className='w-full'
               register={register("cpass", {
                 required: "Обязательно подтвердите новый пароль!",
               })}
@@ -91,16 +91,16 @@ const ChangePassword = ({ open, setOpen }) => {
               <Loading />
             </div>
           ) : (
-            <div className='py-3 mt-4 sm:flex sm:flex-row-reverse'>
+            <div className='mt-4 flex flex-col gap-3 py-3 sm:flex-row-reverse'>
               <Button
                 type='submit'
-                className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto'
+                className='ui-button-primary px-8 sm:w-auto'
                 label='Сохранить'
               />
 
               <button
                 type='button'
-                className='bg-surface px-5 text-sm font-semibold text-content sm:w-auto'
+                className='ui-button ui-button-secondary px-5 sm:w-auto'
                 onClick={() => setOpen(false)}
               >
                 Отмена

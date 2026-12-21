@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import moment from "moment";
+import moment from "moment/moment";
 import { useState } from "react";
 import {
   FiAlertTriangle,
@@ -25,16 +25,24 @@ const formatBudget = (value) =>
     maximumFractionDigits: 0,
   }).format(value || 0);
 
+const PROJECT_STATUS_LABELS = {
+  planning: "Планирование",
+  active: "Активен",
+  "on hold": "Пауза",
+  completed: "Завершён",
+  archived: "Архив",
+};
+
 const ReviewCard = ({ onDecision, task }) => {
   const [note, setNote] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <article className='rounded-md border border-amber-600/40 bg-surface p-4'>
+    <article className='rounded-lg border border-amber-200 bg-amber-50/50 p-4 shadow-sm dark:border-amber-500/30 dark:bg-amber-500/10'>
       <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
         <div className='min-w-0'>
           <Link
-            className='font-semibold text-content hover:text-blue-400'
+            className='font-semibold text-content hover:text-teal-600 dark:hover:text-teal-300'
             to={`/task/${task._id}`}
           >
             {task.title}
@@ -46,7 +54,7 @@ const ReviewCard = ({ onDecision, task }) => {
               : ""}
           </p>
           {task.clientReview?.note && (
-            <p className='mt-2 rounded bg-surface-muted p-2 text-sm text-content-secondary'>
+            <p className='mt-2 rounded-md border border-line bg-surface p-2 text-sm text-content-secondary'>
               {task.clientReview.note}
             </p>
           )}
@@ -54,14 +62,14 @@ const ReviewCard = ({ onDecision, task }) => {
 
         <div className='flex shrink-0 flex-wrap gap-2'>
           <button
-            className='rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500'
+            className='ui-button bg-emerald-600 text-white hover:bg-emerald-500'
             onClick={() => onDecision(task, "approved", note)}
             type='button'
           >
             Принять
           </button>
           <button
-            className='rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500'
+            className='ui-button ui-button-danger'
             onClick={() => setIsOpen((value) => !value)}
             type='button'
           >
@@ -73,14 +81,14 @@ const ReviewCard = ({ onDecision, task }) => {
       {isOpen && (
         <div className='mt-3 flex flex-col gap-2'>
           <textarea
-            className='w-full rounded-md border border-line bg-surface-muted p-3 text-sm text-content outline-none focus:border-rose-500'
+            className='ui-input min-h-24 focus:border-rose-500 focus:ring-rose-500/10'
             onChange={(event) => setNote(event.target.value)}
             placeholder='Что нужно доработать?'
             rows={3}
             value={note}
           />
           <button
-            className='self-end rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500'
+            className='ui-button ui-button-danger self-end'
             onClick={() => onDecision(task, "changes requested", note)}
             type='button'
           >
@@ -137,9 +145,6 @@ const ClientPortal = () => {
     <div className='flex w-full flex-col gap-6'>
       <div>
         <Title title='Мои проекты' />
-        <p className='mt-2 text-sm text-content-muted'>
-          Статус работ, приемка результатов и отчеты по вашим проектам.
-        </p>
       </div>
 
       <section>
@@ -162,7 +167,7 @@ const ClientPortal = () => {
             ))}
           </div>
         ) : (
-          <p className='rounded-md bg-surface p-6 text-sm text-content-muted'>
+          <p className='ui-card p-6 text-sm text-content-muted'>
             Сейчас нет работ, ожидающих приемки.
           </p>
         )}
@@ -177,7 +182,7 @@ const ClientPortal = () => {
         {projects.length ? (
           <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
             {projects.map((project) => (
-              <article className='rounded-md bg-surface p-5' key={project._id}>
+              <article className='ui-card ui-card-hover p-5' key={project._id}>
                 <div className='flex items-start justify-between gap-3'>
                   <div className='min-w-0'>
                     <p className='text-sm text-content-muted'>
@@ -187,8 +192,8 @@ const ClientPortal = () => {
                       {project.name}
                     </h4>
                   </div>
-                  <span className='shrink-0 rounded-full bg-surface-muted px-3 py-1 text-xs text-content-secondary'>
-                    {project.status}
+                  <span className='shrink-0 rounded-md bg-surface-muted px-3 py-1 text-xs font-semibold text-content-secondary'>
+                    {PROJECT_STATUS_LABELS[project.status] || project.status}
                   </span>
                 </div>
 
@@ -214,20 +219,20 @@ const ClientPortal = () => {
 
                 <div className='mt-4 flex flex-wrap gap-2'>
                   <Link
-                    className='inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+                    className='ui-button ui-button-primary px-3 py-2'
                     to={`/projects/${project._id}/report`}
                   >
                     <FiFileText />
                     Отчет
                   </Link>
                   <Link
-                    className='inline-flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary hover:bg-surface-raised'
+                    className='ui-button ui-button-secondary px-3 py-2'
                     to={`/tasks?project=${project._id}`}
                   >
                     Состав работ
                   </Link>
                   <Link
-                    className='inline-flex items-center gap-2 rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary hover:bg-surface-raised'
+                    className='ui-button ui-button-secondary px-3 py-2'
                     to='/messages'
                   >
                     <FiMessageSquare />
@@ -238,7 +243,7 @@ const ClientPortal = () => {
             ))}
           </div>
         ) : (
-          <p className='rounded-md bg-surface p-6 text-sm text-content-muted'>
+          <p className='ui-card p-6 text-sm text-content-muted'>
             За вами пока не закреплен ни один проект.
           </p>
         )}
@@ -255,8 +260,8 @@ const ClientPortal = () => {
             {approved.map((task) => (
               <Link
                 className={clsx(
-                  "flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface px-4 py-3",
-                  "text-sm hover:bg-surface-raised"
+                  "ui-card flex flex-wrap items-center justify-between gap-2 px-4 py-3",
+                  "text-sm hover:bg-surface-muted"
                 )}
                 key={task._id}
                 to={`/task/${task._id}`}

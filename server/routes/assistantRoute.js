@@ -1,10 +1,10 @@
 import express from "express"
-import OpenAI from "openai"
+import {getOpenAIClient, getOpenAIModel, getAssistantConnectionError} from "../utils/openaiClient.js"
 import {protectRoute} from "../middleware/authMiddleware.js"
 import createRateLimit from "../middleware/rateLimitMiddleware.js"
-import Project from "../models/projectModel.js"
-import Task from "../models/taskModel.js"
-import {isAdminUser} from "../utils/accessControl.js"
+import {z} from "zod/v4"
+import {AiRun} from "../models/workspaceModel.js"
+import {ASSISTANT_INSTRUCTIONS, assistantRequestSchema, assistantAnswerSchema, buildAssistantContext, parseAssistantAnswer} from "../utils/assistantResponse.js"
 
 const router = express.Router()
 const assistantRateLimit = createRateLimit({
@@ -14,110 +14,66 @@ const assistantRateLimit = createRateLimit({
 	message: "Слишком много запросов к ассистенту, повторите позже",
 })
 
-const getVisibleProjectQuery = (user) => {
-	if (isAdminUser(user)) return {}
-
-	return {
-		$or: [
-			{owner: user.userId},
-			{manager: user.userId},
-			{members: user.userId},
-			{clients: user.userId},
-		],
-	}
-}
-
-const buildAssistantContext = async (user) => {
-	const projects = await Project.find({
-		isArchived: false,
-		...getVisibleProjectQuery(user),
-	})
-		.select("name code status budget startDate endDate")
-		.sort({updatedAt: -1})
-		.limit(8)
-
-	const projectIds = projects.map((project) => project._id)
-	const taskQuery = {isTrashed: false}
-
-	if (!isAdminUser(user)) {
-		const visibility = [{team: {$all: [user.userId]}}]
-
-		if (projectIds.length) {
-			visibility.push({project: {$in: projectIds}})
-		}
-
-		taskQuery.$or = visibility
-	}
-
-	const tasks = await Task.find(taskQuery)
-		.populate({path: "project", select: "name code status"})
-		.select("title stage priority date project")
-		.sort({updatedAt: -1})
-		.limit(12)
-
-	const projectContext = projects.length
-		? projects
-				.map(
-					(project) =>
-						`- ${project.code ? `${project.code}: ` : ""}${project.name}; статус: ${
-							project.status
-						}; бюджет: ${project.budget || 0}`
-				)
-				.join("\n")
-		: "Нет доступных проектов."
-
-	const taskContext = tasks.length
-		? tasks
-				.map(
-					(task) =>
-						`- ${task.title}; этап: ${task.stage}; приоритет: ${
-							task.priority
-						}; проект: ${task.project?.name || "без проекта"}; срок: ${
-							task.date ? task.date.toISOString().slice(0, 10) : "не указан"
-						}`
-				)
-				.join("\n")
-		: "Нет доступных задач."
-
-	return `Доступные проекты:\n${projectContext}\n\nПоследние задачи:\n${taskContext}`
-}
-
 // Обработчик для POST-запроса на /api/assistant
 router.post("/", protectRoute, assistantRateLimit, async (req, res) => {
-	const { message } = req.body
+	const parsedRequest = assistantRequestSchema.safeParse(req.body)
+	if (!parsedRequest.success) {
+		return res.status(400).json({ error: "Введите вопрос до 4000 символов; история должна содержать не более 8 коротких реплик." })
+	}
+	const {message, history} = parsedRequest.data
 
-	if (!message?.trim()) {
-		return res.status(400).json({ error: "Введите вопрос" })
+	const openai = getOpenAIClient()
+	if (!openai) {
+		return res.status(503).json({ error: "Ассистент не настроен: не задан API-ключ." })
 	}
 
-	if (!process.env.OPENAI_API_KEY) {
-		return res.status(503).json({ error: "Ассистент не настроен: не задан OPENAI_API_KEY." })
-	}
-
+	let runId
 	try {
-		const openai = new OpenAI({apiKey: process.env.OPENAI_API_KEY})
-		const context = await buildAssistantContext(req.user)
+		const context = await buildAssistantContext(req.user, message)
 
 		const response = await openai.chat.completions.create({
-			model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
+			model: getOpenAIModel(),
 			messages: [
 				{
 					role: "system",
-					content:
-						"Ты ассистент в системе управления проектами. Отвечай кратко, по делу и на русском языке. Используй контекст проектов и задач, если вопрос связан с текущей работой. Не выдумывай данные, которых нет в контексте.",
+					content: ASSISTANT_INSTRUCTIONS,
 				},
+				...history,
 				{
 					role: "user",
-					content: `Контекст системы:\n${context}\n\nВопрос пользователя:\n${message}`,
+					content: JSON.stringify({context, question: message}),
 				},
 			],
-			max_completion_tokens: 300,
+			response_format: {type: "json_schema", json_schema: {name: "assistant_answer", strict: true, schema: z.toJSONSchema(assistantAnswerSchema)}},
+			max_completion_tokens: 2200,
 			temperature: 0.4,
 		})
-		const assistantReply = response.choices[0]?.message?.content?.trim() || ""
-		res.json({ reply: assistantReply })
+		runId = response.gateway?.runId
+		res.json({...parseAssistantAnswer(response, context.sources), asOf: context.asOf})
 	} catch (error) {
-		console.error("Ошибка при вызове OpenAI:", error)
+		console.error("Ошибка ассистента:", {
+			type: error?.constructor?.name,
+			status: error?.status,
+			code: error?.code,
+		})
+
+		const connectionError = getAssistantConnectionError(error)
+		if (connectionError) {
+			return res.status(connectionError.status).json({error: connectionError.error})
+		}
+		if (["ASSISTANT_INCOMPLETE", "ASSISTANT_INVALID_SOURCE"].includes(error.message) || error instanceof z.ZodError || error instanceof SyntaxError) {
+			if (runId) await AiRun.updateOne({_id: runId, actor: req.user.userId}, {$set: {status: "failed"}, $unset: {result: ""}})
+			return res.status(502).json({error: "Ассистент вернул неполный или некорректный ответ. Повторите запрос или задайте более узкий вопрос."})
+		}
+		const policyErrors = new Set([
+			"Внешний анализ без выбранного проекта отключён",
+			"Внешний AI отключён в настройках проекта",
+			"Проект недоступен для AI-анализа",
+			"Дневной лимит AI исчерпан",
+		])
+		if (policyErrors.has(error?.message)) {
+			return res.status(error.message === "Дневной лимит AI исчерпан" ? 429 : 403).json({error: error.message})
+		}
 
 		// Раньше любая проблема провайдера превращалась в 500 без пояснения:
 		// пользователь видел "Assistant request failed" и не понимал, что делать.
@@ -142,7 +98,7 @@ router.post("/", protectRoute, assistantRateLimit, async (req, res) => {
 		if (status === 404) {
 			return res.status(503).json({
 				error: `Ассистент недоступен: модель "${
-					process.env.OPENAI_MODEL || "gpt-5.4-mini"
+					getOpenAIModel()
 				}" недоступна для этого ключа.`,
 			})
 		}

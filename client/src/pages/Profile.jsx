@@ -18,13 +18,14 @@ import {
   useUpdateUserMutation,
 } from "../redux/slices/api/userApiSlice";
 import {setCredentials} from "../redux/slices/authSlice";
-import {formatDate, getInitials} from "../utils";
+import {formatDate, getInitials, PRIORITY_LABELS, STAGE_LABELS, SYSTEM_ROLE_LABELS, normalizeSystemRole} from "../utils";
+import {Link} from "react-router-dom";
 
 const Metric = ({ icon, label, value }) => (
-  <div className='rounded-md bg-surface-muted p-4'>
+  <div className='ui-stat'>
     <div className='flex items-center justify-between gap-3'>
       <p className='text-xs text-content-secondary'>{label}</p>
-      <span className='text-blue-300'>{icon}</span>
+      <span className='text-teal-600 dark:text-teal-300'>{icon}</span>
     </div>
     <p className='mt-2 text-2xl font-semibold text-content'>{value}</p>
   </div>
@@ -123,7 +124,7 @@ const Profile = () => {
       <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
         <Title title='Профиль пользователя' />
         <Button
-          className='inline-flex items-center gap-2 rounded-md bg-surface-raised px-4 py-2 text-sm font-semibold text-content hover:bg-surface-raised md:w-auto'
+          className='ui-button-secondary md:w-auto'
           icon={<FiKey />}
           label='Сменить пароль'
           onClick={() => setIsPasswordOpen(true)}
@@ -131,10 +132,10 @@ const Profile = () => {
         />
       </div>
 
-      <section className='rounded-md bg-surface p-6'>
+      <section className='border-t border-line py-6'>
         <div className='flex flex-col gap-5 md:flex-row md:items-center md:justify-between'>
           <div className='flex items-center gap-4'>
-            <div className='flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-blue-600 text-2xl font-semibold text-white'>
+            <div className='flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl font-semibold text-brand'>
               {getInitials(user?.name)}
             </div>
             <div>
@@ -148,14 +149,14 @@ const Profile = () => {
                   <FiBriefcase />
                   {user?.title}
                 </span>
-                <span className='rounded-full bg-blue-600/20 px-2 py-1 text-blue-200'>
-                  {user?.systemRole || "employee"}
+                <span className='rounded-md bg-teal-50 px-2 py-1 text-teal-700 dark:bg-teal-500/10 dark:text-teal-200'>
+                  {SYSTEM_ROLE_LABELS[normalizeSystemRole(user)]}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className='rounded-md border border-line px-4 py-3 text-sm text-content-secondary'>
+          <div className='rounded-lg border border-line bg-surface-muted/40 px-4 py-3 text-sm text-content-secondary'>
             <p className='text-content-muted'>Рабочая емкость</p>
             <p className='mt-1 text-lg font-semibold text-content'>
               {summary.capacity || user?.capacity || 5} задач
@@ -164,7 +165,7 @@ const Profile = () => {
         </div>
       </section>
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5'>
+      <div className='grid grid-cols-2 border-y border-line py-3 xl:grid-cols-5'>
         <Metric
           icon={<FiUser />}
           label='Всего задач'
@@ -193,7 +194,7 @@ const Profile = () => {
       </div>
 
       <div className='grid grid-cols-1 gap-6 xl:grid-cols-[0.9fr_1.1fr]'>
-        <section className='rounded-md bg-surface p-5'>
+        <section className='ui-panel'>
           <div className='mb-5 flex items-center gap-2 text-content'>
             <FiEdit3 />
             <h3 className='text-lg font-semibold'>Данные профиля</h3>
@@ -203,7 +204,7 @@ const Profile = () => {
             <label className='flex flex-col gap-2 text-sm text-content-secondary'>
               Имя
               <input
-                className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+                className='ui-input'
                 onChange={(event) => updateField("name", event.target.value)}
                 value={form.name}
               />
@@ -212,7 +213,7 @@ const Profile = () => {
             <label className='flex flex-col gap-2 text-sm text-content-secondary'>
               Специальность
               <input
-                className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+                className='ui-input'
                 onChange={(event) => updateField("title", event.target.value)}
                 value={form.title}
               />
@@ -221,7 +222,7 @@ const Profile = () => {
             <label className='flex flex-col gap-2 text-sm text-content-secondary'>
               Навыки
               <input
-                className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+                className='ui-input'
                 onChange={(event) => updateField("skillsText", event.target.value)}
                 placeholder='React, Node.js, QA, Docker'
                 value={form.skillsText}
@@ -231,7 +232,7 @@ const Profile = () => {
             <label className='flex flex-col gap-2 text-sm text-content-secondary'>
               Рабочая емкость задач
               <input
-                className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+                className='ui-input'
                 max='20'
                 min='1'
                 onChange={(event) => updateField("capacity", event.target.value)}
@@ -243,7 +244,7 @@ const Profile = () => {
             <label className='flex flex-col gap-2 text-sm text-content-secondary'>
               Недельная емкость, часов
               <input
-                className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+                className='ui-input'
                 max='80'
                 min='1'
                 onChange={(event) =>
@@ -255,7 +256,7 @@ const Profile = () => {
             </label>
 
             <button
-              className='mt-2 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60 md:w-fit'
+              className='ui-button ui-button-primary mt-2 disabled:opacity-60 md:w-fit'
               disabled={isUpdating}
               type='submit'
             >
@@ -265,7 +266,7 @@ const Profile = () => {
           </form>
         </section>
 
-        <section className='rounded-md bg-surface p-5'>
+        <section className='ui-panel'>
           <div className='mb-5 flex items-center justify-between gap-3'>
             <div className='flex items-center gap-2 text-content'>
               <FiBriefcase />
@@ -277,15 +278,15 @@ const Profile = () => {
           {activeTasks.length ? (
             <div className='flex flex-col gap-3'>
               {activeTasks.map((task) => (
-                <div key={task._id} className='rounded-md border border-line p-4'>
+                <div key={task._id} className='border-b border-line py-4'>
                   <div className='flex flex-col gap-2 md:flex-row md:items-center md:justify-between'>
-                    <p className='font-semibold text-content'>{task.title}</p>
-                    <span className='rounded-full bg-surface-muted px-3 py-1 text-xs text-content-secondary'>
-                      {task.priority}
+                    <Link to={`/task/${task._id}`} className='font-medium text-content hover:text-brand'>{task.title}</Link>
+                    <span className='rounded-md bg-surface-muted px-3 py-1 text-xs text-content-secondary'>
+                      {PRIORITY_LABELS[task.priority]}
                     </span>
                   </div>
                   <div className='mt-2 flex flex-wrap gap-2 text-sm text-content-muted'>
-                    <span>{task.stage}</span>
+                    <span>{STAGE_LABELS[task.stage]}</span>
                     <span>{formatTaskDate(task.dueDate)}</span>
                     {task.project && (
                       <span>
@@ -299,7 +300,7 @@ const Profile = () => {
               ))}
             </div>
           ) : (
-            <p className='rounded-md border border-line p-5 text-sm text-content-muted'>
+            <p className='rounded-lg border border-line bg-surface-muted/30 p-5 text-sm text-content-muted'>
               Активных задач пока нет.
             </p>
           )}

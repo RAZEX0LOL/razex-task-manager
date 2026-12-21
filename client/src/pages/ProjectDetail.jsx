@@ -1,8 +1,9 @@
 import clsx from "clsx";
+import { AIText } from "../components/AIResponse";
 import {useEffect, useState} from "react";
 import {FiActivity, FiAlertTriangle, FiArrowLeft, FiCalendar, FiCheckCircle, FiClock, FiFileText, FiFolder, FiPlus, FiTrash2, FiUsers} from "react-icons/fi";
 import {useSelector} from "react-redux";
-import {Link, useParams} from "react-router-dom";
+import {Link, useParams, useSearchParams} from "react-router-dom";
 import {toast} from "sonner";
 import {Loading, Title, UserInfo} from "../components";
 import {
@@ -24,10 +25,10 @@ const STATUS_LABELS = {
 };
 
 const STATUS_STYLES = {
-  planning: "bg-blue-100 text-blue-700",
+  planning: "bg-teal-100 text-teal-700",
   active: "bg-emerald-100 text-emerald-700",
   "on hold": "bg-amber-100 text-amber-700",
-  completed: "bg-violet-100 text-violet-700",
+  completed: "bg-teal-100 text-teal-700",
   archived: "bg-gray-200 text-content-secondary",
 };
 
@@ -51,12 +52,12 @@ const toInputDate = (value) => {
 };
 
 const Metric = ({ label, value, icon }) => (
-  <div className='bg-surface-muted rounded-md p-4 flex items-center justify-between gap-4'>
+  <div className='ui-stat flex items-center justify-between gap-3'>
     <div>
       <p className='text-xs text-content-secondary'>{label}</p>
       <p className='text-xl font-semibold text-content mt-1'>{value}</p>
     </div>
-    <div className='w-10 h-10 rounded-full bg-blue-600/20 text-blue-300 flex items-center justify-center'>
+    <div className='shrink-0 text-content-muted'>
       {icon}
     </div>
   </div>
@@ -65,10 +66,10 @@ const Metric = ({ label, value, icon }) => (
 const RiskItem = ({ item }) => (
   <div
     className={clsx(
-      "rounded-md border p-4",
-      item.tone === "danger" && "border-rose-700 bg-rose-950/30",
-      item.tone === "warning" && "border-amber-700 bg-amber-950/30",
-      item.tone === "success" && "border-emerald-700 bg-emerald-950/30"
+      "rounded-lg border p-4",
+      item.tone === "danger" && "border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-100",
+      item.tone === "warning" && "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100",
+      item.tone === "success" && "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100"
     )}
   >
     <div className='flex items-center gap-2 text-content font-semibold'>
@@ -118,28 +119,28 @@ const RiskAnalysisCard = ({ analysis }) => {
   if (!normalized) return null;
 
   return (
-    <div className='mt-4 rounded-md border border-blue-800 bg-blue-950/30 p-4'>
-      <div className='flex items-center gap-2 text-sm font-semibold text-blue-100'>
+    <div className='mt-4 rounded-lg border border-teal-200 bg-teal-50 p-4 dark:border-teal-500/30 dark:bg-teal-500/10'>
+      <div className='flex items-center gap-2 text-sm font-semibold text-teal-700 dark:text-teal-200'>
         <FiActivity />
         <span>Анализ рисков проекта</span>
       </div>
 
-      <p className='mt-3 text-sm leading-6 text-content'>{normalized.summary}</p>
+      <AIText className='mt-3 text-content'>{normalized.summary}</AIText>
 
       {normalized.recommendations.length > 0 && (
         <div className='mt-4 flex flex-col gap-2'>
-          <p className='text-xs font-semibold uppercase text-blue-200'>
+          <p className='text-xs font-semibold uppercase text-teal-700 dark:text-teal-200'>
             Рекомендации
           </p>
           {normalized.recommendations.map((item, index) => (
             <div
               key={`${index}-${item}`}
-              className='flex gap-3 rounded-md bg-[#1f2937]/70 p-3 text-sm text-content'
+              className='flex gap-3 border-t border-line py-3 text-sm text-content'
             >
-              <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600/30 text-xs font-semibold text-blue-100'>
+              <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-600 text-xs font-semibold text-white'>
                 {index + 1}
               </span>
-              <p className='leading-6'>{item}</p>
+              <AIText>{item}</AIText>
             </div>
           ))}
         </div>
@@ -261,7 +262,7 @@ const MilestonesPanel = ({ canManage, project }) => {
   };
 
   return (
-    <section className='bg-surface rounded-md p-5'>
+    <section className='ui-panel'>
       <div className='flex items-center justify-between gap-3 mb-5'>
         <div className='flex items-center gap-2 text-content'>
           <FiActivity />
@@ -272,7 +273,7 @@ const MilestonesPanel = ({ canManage, project }) => {
           <button
             type='button'
             onClick={addMilestone}
-            className='inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+            className='ui-button ui-button-primary px-3 py-2'
           >
             <FiPlus />
             Этап
@@ -285,7 +286,7 @@ const MilestonesPanel = ({ canManage, project }) => {
           drafts.map((milestone, index) => (
             <div
               key={milestone._id || index}
-              className='rounded-md border border-line p-4'
+              className='rounded-lg border border-line bg-surface-muted/40 p-4'
             >
               {canManage ? (
                 <div className='grid grid-cols-1 lg:grid-cols-[1fr_0.7fr_0.6fr_auto] gap-3'>
@@ -293,18 +294,18 @@ const MilestonesPanel = ({ canManage, project }) => {
                     value={milestone.title}
                     onChange={(e) => updateDraft(index, "title", e.target.value)}
                     placeholder='Название этапа'
-                    className='bg-surface-muted rounded px-3 py-2 text-sm outline-none'
+                    className='ui-input'
                   />
                   <input
                     type='date'
                     value={milestone.dueDate}
                     onChange={(e) => updateDraft(index, "dueDate", e.target.value)}
-                    className='bg-surface-muted rounded px-3 py-2 text-sm outline-none'
+                    className='ui-input'
                   />
                   <select
                     value={milestone.status}
                     onChange={(e) => updateDraft(index, "status", e.target.value)}
-                    className='bg-surface-muted rounded px-3 py-2 text-sm outline-none'
+                    className='ui-select'
                   >
                     <option value='planned'>Запланирован</option>
                     <option value='in progress'>В работе</option>
@@ -314,7 +315,7 @@ const MilestonesPanel = ({ canManage, project }) => {
                   <button
                     type='button'
                     onClick={() => removeMilestone(index)}
-                    className='p-2 text-content-secondary hover:text-rose-400'
+                    className='ui-icon-button h-10 w-10 hover:text-rose-600'
                     title='Удалить этап'
                   >
                     <FiTrash2 />
@@ -327,10 +328,10 @@ const MilestonesPanel = ({ canManage, project }) => {
                     <p className='text-sm text-content-muted'>{milestone.description || "Описание не указано"}</p>
                   </div>
                   <div className='flex flex-wrap gap-2 text-sm'>
-                    <span className='rounded-full bg-surface-muted px-3 py-1 text-content-secondary'>
+                    <span className='rounded-md bg-surface-muted px-3 py-1 text-content-secondary'>
                       {milestone.status}
                     </span>
-                    <span className='rounded-full bg-surface-muted px-3 py-1 text-content-secondary'>
+                    <span className='rounded-md bg-surface-muted px-3 py-1 text-content-secondary'>
                       {formatDateSafe(milestone.dueDate)}
                     </span>
                   </div>
@@ -348,7 +349,7 @@ const MilestonesPanel = ({ canManage, project }) => {
           type='button'
           disabled={isLoading}
           onClick={saveMilestones}
-          className='mt-4 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60'
+          className='ui-button mt-4 bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-60'
         >
           Сохранить этапы
         </button>
@@ -358,7 +359,7 @@ const MilestonesPanel = ({ canManage, project }) => {
 };
 
 const AuditPanel = ({ audit = [] }) => (
-  <section className='bg-surface rounded-md p-5'>
+  <section className='ui-panel'>
     <div className='flex items-center gap-2 mb-5 text-content'>
       <FiClock />
       <h3 className='text-lg font-semibold'>История изменений</h3>
@@ -367,7 +368,7 @@ const AuditPanel = ({ audit = [] }) => (
     {audit.length ? (
       <div className='flex flex-col gap-3'>
         {audit.slice(0, 8).map((item) => (
-          <div key={item._id} className='rounded-md border border-line p-4'>
+          <div key={item._id} className='rounded-lg border border-line bg-surface-muted/30 p-4'>
             <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-2'>
               <p className='font-semibold text-content'>{item.message}</p>
               <span className='text-xs text-content-muted'>
@@ -390,6 +391,14 @@ const ProjectDetail = () => {
   const { id } = useParams();
   const { user } = useSelector((state) => state.auth);
   const [riskAnalysis, setRiskAnalysis] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const view = ["overview", "tasks", "history"].includes(params.get("tab")) ? params.get("tab") : "overview";
+  const changeView = (tab) => {
+    const next = new URLSearchParams(params);
+    next.set("tab", tab);
+    setParams(next, { replace: true });
+  };
+  useEffect(() => setRiskAnalysis(null), [id]);
   const { data: projectData, isLoading: isProjectLoading } = useGetProjectQuery(id);
   const { data: auditData } = useGetProjectAuditQuery(id);
   const { data: risksData } = useGetProjectRisksQuery(id);
@@ -442,16 +451,19 @@ const ProjectDetail = () => {
       <div className='flex items-center justify-between gap-4'>
         <Link
           to='/projects'
-          className='inline-flex items-center gap-2 text-sm text-blue-300 hover:text-blue-200'
+          className='inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-teal-600 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10'
         >
           <FiArrowLeft />
           Проекты
         </Link>
 
         <div className='flex flex-wrap items-center justify-end gap-2'>
+          <Link to={`/projects/${project._id}/workspace`} className='ui-button ui-button-secondary'>
+            План и инструменты
+          </Link>
           <Link
             to={`/projects/${project._id}/report`}
-            className='inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500'
+            className='ui-button bg-emerald-600 text-white hover:bg-emerald-500'
           >
             <FiFileText />
             Отчет
@@ -459,14 +471,14 @@ const ProjectDetail = () => {
 
           <Link
             to={`/tasks?project=${project._id}`}
-            className='px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-500'
+            className='ui-button ui-button-primary'
           >
             Задачи проекта
           </Link>
         </div>
       </div>
 
-      <section className='bg-surface rounded-md p-6'>
+      <section className='py-2'>
         <div className='flex flex-col lg:flex-row lg:items-start justify-between gap-5'>
           <div className='min-w-0'>
             <div className='flex items-center gap-2 text-content-secondary text-sm'>
@@ -484,7 +496,7 @@ const ProjectDetail = () => {
 
           <span
             className={clsx(
-              "shrink-0 px-3 py-1 rounded-full text-xs font-semibold",
+            "shrink-0 px-3 py-1 rounded-full text-xs font-semibold",
               STATUS_STYLES[project.status]
             )}
           >
@@ -506,7 +518,14 @@ const ProjectDetail = () => {
         </div>
       </section>
 
-      <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4'>
+      <div className='flex border-b border-line pb-3'>
+        <div className='ui-segment' role='group' aria-label='Раздел проекта'>
+          {[{ key: "overview", label: "Обзор" }, { key: "tasks", label: "Задачи" }, { key: "history", label: "История" }].map((item) => <button key={item.key} type='button' className='ui-segment-button' aria-pressed={view === item.key} onClick={() => changeView(item.key)}>{item.label}</button>)}
+        </div>
+      </div>
+
+      {view === "overview" && <>
+      <div className='grid grid-cols-2 border-b border-line py-2 xl:grid-cols-4'>
         <Metric label='Всего задач' value={metrics.totalTasks || 0} icon={<FiFolder />} />
         <Metric label='В работе' value={stages["in progress"] || 0} icon={<FiClock />} />
         <Metric label='Выполнено' value={stages.completed || 0} icon={<FiCheckCircle />} />
@@ -522,9 +541,9 @@ const ProjectDetail = () => {
       </div>
 
       <div className='grid grid-cols-1 xl:grid-cols-[1fr_0.8fr] gap-5'>
-        <section className='bg-surface rounded-md p-5'>
+        <section className='ui-panel'>
           <h3 className='text-lg font-semibold text-content mb-4'>Клиентская сводка</h3>
-          <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3'>
+          <div className='grid grid-cols-2 gap-y-2'>
             <Metric label='Открыто задач' value={riskCounters.openTasks || 0} icon={<FiClock />} />
             <Metric label='Просрочено' value={riskCounters.overdueTasks || 0} icon={<FiAlertTriangle />} />
             <Metric label='Высокий приоритет' value={riskCounters.highPriorityOpenTasks || 0} icon={<FiAlertTriangle />} />
@@ -533,27 +552,27 @@ const ProjectDetail = () => {
           </div>
 
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-5'>
-            <div className='rounded-md border border-line p-4'>
+            <div className='rounded-lg border border-line bg-surface-muted/30 p-4'>
               <p className='text-sm text-content-secondary'>Плановые сроки</p>
               <p className='text-content mt-2'>
                 {formatDateSafe(project.startDate)} - {formatDateSafe(project.endDate)}
               </p>
             </div>
-            <div className='rounded-md border border-line p-4'>
+            <div className='rounded-lg border border-line bg-surface-muted/30 p-4'>
               <p className='text-sm text-content-secondary'>Бюджет</p>
               <p className='text-content mt-2'>{formatBudget(project.budget)}</p>
             </div>
           </div>
         </section>
 
-        <section className='bg-surface rounded-md p-5'>
+        <section className='ui-panel'>
           <div className='flex items-center justify-between gap-3 mb-4'>
             <h3 className='text-lg font-semibold text-content'>Риски</h3>
             <button
               type='button'
               disabled={isAnalyzing}
               onClick={runRiskAnalysis}
-              className='rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60'
+              className='ui-button ui-button-primary px-3 py-2 disabled:opacity-60'
             >
               {isAnalyzing ? "Анализ..." : "Обновить анализ"}
             </button>
@@ -570,7 +589,7 @@ const ProjectDetail = () => {
 
       <MilestonesPanel canManage={canManage} project={project} />
 
-      <section className='bg-surface rounded-md p-5'>
+      <section className='ui-panel'>
         <div className='flex items-center gap-2 mb-5 text-content'>
           <FiUsers />
           <h3 className='text-lg font-semibold'>Участники</h3>
@@ -584,13 +603,14 @@ const ProjectDetail = () => {
           <PeopleList title='Клиенты' people={project.clients || []} />
         </div>
       </section>
+      </>}
 
-      <AuditPanel audit={auditData?.audit || []} />
+      {view === "history" && <AuditPanel audit={auditData?.audit || []} />}
 
-      <section className='bg-surface rounded-md overflow-hidden'>
+      {view === "tasks" && <section className='min-w-0'>
         <div className='p-5 border-b border-line flex items-center justify-between'>
           <h3 className='text-lg font-semibold text-content'>Задачи проекта</h3>
-          <span className='text-sm text-content-muted'>{tasks.length} всего</span>
+          <Link to={`/tasks?project=${project._id}`} className='text-sm text-brand'>Все задачи ({tasksData?.total || tasks.length})</Link>
         </div>
 
         {tasks.length ? (
@@ -602,7 +622,7 @@ const ProjectDetail = () => {
         ) : (
           <div className='p-8 text-center text-content-secondary'>Задач по проекту пока нет</div>
         )}
-      </section>
+      </section>}
     </div>
   );
 };

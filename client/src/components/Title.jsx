@@ -2,14 +2,14 @@ import clsx from "clsx";
 
 const Title = ({ title, className }) => {
   return (
-    <h2
+    <h1
       className={clsx(
-        "text-2xl font-semibold  capitalize",
+        "text-2xl font-semibold leading-8 text-content",
         className
       )}
     >
       {title}
-    </h2>
+    </h1>
   );
 };
 

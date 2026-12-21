@@ -16,8 +16,10 @@ import {
   requireSystemRole,
 } from "../middleware/authMiddleware.js";
 import createRateLimit from "../middleware/rateLimitMiddleware.js";
+import workspaceRoute from "./workspaceRoute.js";
 
 const router = express.Router();
+router.use("/:id/workspace", workspaceRoute);
 // Каждый вызов уходит в OpenAI и стоит денег, поэтому лимитируем по пользователю.
 const aiRateLimit = createRateLimit({
   keyPrefix: "project-risk",

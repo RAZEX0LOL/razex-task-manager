@@ -42,7 +42,7 @@ const PRIORITY_LABELS = {
 const PRIORITY_STYLES = {
   high: "bg-rose-50 text-rose-700 border-rose-200",
   medium: "bg-amber-50 text-amber-700 border-amber-200",
-  normal: "bg-blue-50 text-blue-700 border-blue-200",
+  normal: "bg-teal-50 text-teal-700 border-teal-200",
   low: "bg-slate-50 text-slate-700 border-slate-200",
 };
 
@@ -244,7 +244,7 @@ const ProgressBar = ({ value }) => (
 const MiniProgressBar = ({ value }) => (
   <div className='h-2 w-full overflow-hidden rounded-full bg-slate-100'>
     <div
-      className='h-full rounded-full bg-blue-500'
+      className='h-full rounded-full bg-teal-500'
       style={{width: `${value}%`}}
     />
   </div>
@@ -321,7 +321,7 @@ const ProjectReport = () => {
 
   if (!project) {
     return (
-      <div className='w-full rounded-md bg-stone-900 p-8 text-center text-gray-300'>
+      <div className='ui-card w-full p-8 text-center text-content-secondary'>
         Проект не найден
       </div>
     );
@@ -334,7 +334,7 @@ const ProjectReport = () => {
       <div className='no-print mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
         <Link
           to={`/projects/${project._id}`}
-          className='inline-flex items-center gap-2 text-sm text-blue-300 hover:text-blue-200'
+          className='inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-teal-600 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10'
         >
           <FiArrowLeft />
           Проект
@@ -343,18 +343,18 @@ const ProjectReport = () => {
         <button
           type='button'
           onClick={() => window.print()}
-          className='inline-flex w-fit items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+          className='ui-button ui-button-primary w-fit'
         >
           <FiPrinter />
           Печать / PDF
         </button>
       </div>
 
-      <article className='project-report-print-root mx-auto w-full max-w-6xl overflow-hidden rounded-md bg-white shadow'>
+      <article className='project-report-print-root mx-auto w-full max-w-6xl overflow-hidden border border-line bg-white text-slate-950'>
         <header className='border-b border-slate-200 px-6 py-7'>
           <div className='flex flex-col gap-5 md:flex-row md:items-start md:justify-between'>
             <div className='min-w-0'>
-              <div className='mb-3 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600'>
+              <div className='mb-3 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-normal text-slate-600'>
                 <FiFileText />
                 Клиентский отчет
               </div>

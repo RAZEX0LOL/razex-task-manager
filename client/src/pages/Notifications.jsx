@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import moment from "moment";
+import moment from "moment/moment";
 import { useState } from "react";
 import { BiSolidMessageRounded } from "react-icons/bi";
 import { HiBellAlert } from "react-icons/hi2";
@@ -52,35 +52,38 @@ const Notifications = () => {
   }
 
   return (
-    <div className='w-full'>
-      <div className='mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
+    <div className='flex w-full flex-col gap-6'>
+      <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
         <div>
           <Title title='Уведомления' />
-          <p className='mt-2 text-sm text-content-muted'>
+          <p className='ui-page-description'>
             Непрочитанных: {data?.unreadCount || 0}
           </p>
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
+          <div className='ui-segment' role='group' aria-label='Фильтр уведомлений'>
           {FILTERS.map((item) => (
             <button
               className={clsx(
-                "rounded-md px-4 py-2 text-sm font-semibold",
+                "ui-segment-button",
                 filter === item.value
-                  ? "bg-blue-600 text-white"
-                  : "bg-surface text-content-secondary hover:bg-surface-raised"
+                  ? "bg-surface text-content shadow-sm"
+                  : ""
               )}
               key={item.value}
+              aria-pressed={filter === item.value}
               onClick={() => setFilter(item.value)}
               type='button'
             >
               {item.label}
             </button>
           ))}
+          </div>
 
           {(data?.unreadCount || 0) > 0 && (
             <button
-              className='rounded-md bg-surface px-4 py-2 text-sm font-semibold text-content-secondary hover:bg-surface-raised'
+              className='ui-button ui-button-secondary'
               onClick={readAll}
               type='button'
             >
@@ -91,22 +94,24 @@ const Notifications = () => {
       </div>
 
       {notifications.length ? (
-        <div className='flex flex-col gap-3'>
+        <div className='flex flex-col border-t border-line'>
           {notifications.map((item) => {
             // Уведомление ведёт туда, где произошло событие.
             const target = item.conversation
               ? "/messages"
               : item.task
                 ? `/task/${item.task._id}`
-                : null;
+                : item.project
+                  ? `/projects/${item.project}/workspace?tab=control&view=${item.projectSection === "reports" ? "reports" : "approvals"}`
+                  : null;
 
             return (
               <article
                 className={clsx(
-                  "rounded-md border p-4",
+                  "border-b border-line px-3 py-4",
                   item.isReadByMe
-                    ? "border-line bg-surface opacity-70"
-                    : "border-blue-700/50 bg-surface"
+                    ? "text-content-muted"
+                    : "bg-brand-soft/40"
                 )}
                 key={item._id}
               >
@@ -114,9 +119,9 @@ const Notifications = () => {
                   <div className='flex gap-3'>
                     <span className='mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted'>
                       {item.notiType === "message" ? (
-                        <BiSolidMessageRounded className='text-blue-400' />
+                        <BiSolidMessageRounded className='text-teal-400' />
                       ) : (
-                        <HiBellAlert className='text-amber-400' />
+                        <HiBellAlert className='text-amber-500' />
                       )}
                     </span>
 
@@ -132,7 +137,7 @@ const Notifications = () => {
                   <div className='flex shrink-0 gap-2'>
                     {target && (
                       <Link
-                        className='rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+                        className='rounded-md bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-500'
                         onClick={() => !item.isReadByMe && readOne(item._id)}
                         to={target}
                       >
@@ -142,7 +147,7 @@ const Notifications = () => {
 
                     {!item.isReadByMe && (
                       <button
-                        className='rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary hover:bg-surface-raised'
+                        className='ui-button ui-button-secondary px-3 py-2'
                         onClick={() => readOne(item._id)}
                         type='button'
                       >
@@ -157,7 +162,7 @@ const Notifications = () => {
 
           {data?.hasMore && (
             <button
-              className='mt-2 self-center rounded-md bg-surface px-5 py-2 text-sm font-semibold text-content hover:bg-surface-raised'
+              className='ui-button ui-button-secondary mt-2 self-center'
               onClick={() => setLimit((value) => value + 20)}
               type='button'
             >
@@ -166,7 +171,7 @@ const Notifications = () => {
           )}
         </div>
       ) : (
-        <div className='rounded-md bg-surface p-10 text-center text-content-muted'>
+        <div className='ui-card p-10 text-center text-content-muted'>
           {filter === "unread"
             ? "Непрочитанных уведомлений нет."
             : "Уведомлений пока нет."}

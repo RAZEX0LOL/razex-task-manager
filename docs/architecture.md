@@ -120,12 +120,24 @@ erDiagram
 - Conversation contacts and participants are filtered through the same project
   relationships to avoid cross-project disclosure.
 
+## Workspaces and meetings
+
+Project workspaces combine task dependencies, baseline plans, change requests
+and versioned documents. The automation worker runs alongside the API.
+Team analytics aggregate completion and workload metrics for the selected period.
+
+Meeting participants can join LiveKit rooms. Recording requires participant
+consent and a configured Egress service. The meeting worker processes recordings
+through an optional transcription service and drafts a protocol with references
+to transcript fragments. Suggested tasks require review before creation.
+
 ## AI and heuristic behavior
 
-AI routes are optional and rate limited. When no OpenAI key is configured or a
-request fails, the API returns deterministic results based on workload,
+AI features are optional. Assignment and risk analysis can fall back to
+local rules based on workload,
 specialization, keywords, overdue tasks, high priority, client change requests,
-and milestone status. Raw project data is not returned through WebSocket
+and milestone status. Generative features such as meeting summaries require
+a configured provider. Raw project data is not returned through WebSocket
 events.
 
 ## Attachments

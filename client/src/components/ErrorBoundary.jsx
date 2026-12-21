@@ -40,7 +40,7 @@ class ErrorBoundary extends Component {
     if (isOutdatedTab) {
       return (
         <div className='flex min-h-screen items-center justify-center p-6'>
-          <div className='w-full max-w-lg rounded-md bg-surface p-8 text-center'>
+          <div className='ui-card w-full max-w-lg p-8 text-center'>
             <h1 className='text-xl font-semibold text-content'>
               Приложение обновилось
             </h1>
@@ -49,7 +49,7 @@ class ErrorBoundary extends Component {
               продолжить работу.
             </p>
             <button
-              className='mt-6 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+              className='ui-button ui-button-primary mt-6'
               onClick={this.handleReload}
               type='button'
             >
@@ -62,25 +62,25 @@ class ErrorBoundary extends Component {
 
     return (
       <div className='flex min-h-screen items-center justify-center p-6'>
-        <div className='w-full max-w-lg rounded-md bg-surface p-8 text-center'>
+        <div className='ui-card w-full max-w-lg p-8 text-center'>
           <h1 className='text-xl font-semibold text-content'>Что-то пошло не так</h1>
           <p className='mt-3 text-sm text-content-secondary'>
             Страница не смогла отрисоваться. Попробуйте повторить действие или
             вернуться на панель управления.
           </p>
-          <pre className='mt-4 max-h-40 overflow-auto rounded bg-surface-muted p-3 text-left text-xs text-rose-200'>
+          <pre className='mt-4 max-h-40 overflow-auto rounded-md bg-surface-muted p-3 text-left text-xs text-rose-600 dark:text-rose-200'>
             {error.message}
           </pre>
           <div className='mt-6 flex flex-wrap justify-center gap-3'>
             <button
-              className='rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+              className='ui-button ui-button-primary'
               onClick={this.handleReset}
               type='button'
             >
               Повторить
             </button>
             <a
-              className='rounded-md bg-surface-raised px-4 py-2 text-sm font-semibold text-content hover:bg-surface-raised'
+              className='ui-button ui-button-secondary'
               href='/dashboard'
             >
               На панель управления

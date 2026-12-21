@@ -79,9 +79,9 @@ const AddUser = ({ open, setOpen, userData }) => {
         <form onSubmit={handleSubmit(handleOnSubmit)} className=''>
           <Dialog.Title
             as='h2'
-            className='text-base font-bold leading-6 text-content mb-4'
+            className='mb-4 text-xl font-bold leading-6 text-content'
           >
-            {userData ? "ОБНОВИТЬ ПРОФИЛЬ" : "ДОБАВИТЬ НОВОГО ПОЛЬЗОВАТЕЛЯ"}
+            {userData ? "Обновить профиль" : "Добавить нового пользователя"}
           </Dialog.Title>
           <div className='mt-2 flex flex-col gap-6'>
             <Textbox
@@ -89,7 +89,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='text'
               name='name'
               label='Имя'
-              className='w-full rounded'
+              className='w-full'
               register={register("name", {
                 required: "Имя обязательно!",
               })}
@@ -100,7 +100,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='text'
               name='title'
               label='Специальность'
-              className='w-full rounded'
+              className='w-full'
               register={register("title", {
                 required: "Специальность обязательна!",
               })}
@@ -111,7 +111,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='email'
               name='email'
               label='Email'
-              className='w-full rounded'
+              className='w-full'
               register={register("email", {
                 required: "Email обязателен!",
               })}
@@ -123,7 +123,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='text'
               name='role'
               label='Роль'
-              className='w-full rounded'
+              className='w-full'
               register={register("role", {
                 required: "Роль обязательна!",
               })}
@@ -134,7 +134,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='text'
               name='skillsText'
               label='Навыки'
-              className='w-full rounded'
+              className='w-full'
               register={register("skillsText")}
               error={errors.skillsText ? errors.skillsText.message : ""}
             />
@@ -143,7 +143,7 @@ const AddUser = ({ open, setOpen, userData }) => {
               type='number'
               name='capacity'
               label='Рабочая емкость задач'
-              className='w-full rounded'
+              className='w-full'
               register={register("capacity", {
                 min: {
                   value: 1,
@@ -168,7 +168,7 @@ const AddUser = ({ open, setOpen, userData }) => {
                 type='password'
                 name='password'
                 label='Пароль'
-                className='w-full rounded'
+                className='w-full'
                 register={register("password", {
                   required: "Пароль обязателен!",
                   minLength: {
@@ -186,16 +186,16 @@ const AddUser = ({ open, setOpen, userData }) => {
               <Loading />
             </div>
           ) : (
-            <div className='py-3 mt-4 sm:flex sm:flex-row-reverse'>
+            <div className='mt-4 flex flex-col gap-3 py-3 sm:flex-row-reverse'>
               <Button
                 type='submit'
-                className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto'
+                className='ui-button-primary px-8 sm:w-auto'
                 label="Подтвердить"
               />
 
               <Button
                 type='button'
-                className='bg-surface px-5 text-sm font-semibold text-content sm:w-auto'
+                className='ui-button-secondary px-5 sm:w-auto'
                 onClick={() => setOpen(false)}
                 label='Отмена'
               />

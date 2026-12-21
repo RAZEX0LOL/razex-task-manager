@@ -1,120 +1,121 @@
-import {Popover, Transition} from "@headlessui/react";
-import moment from "moment";
-import {Fragment, useState} from "react";
-import {BiSolidMessageRounded} from "react-icons/bi";
-import {HiBellAlert} from "react-icons/hi2";
-import {IoIosNotificationsOutline} from "react-icons/io";
-import {Link} from "react-router-dom";
-import {useGetNotificationsQuery, useMarkNotiAsReadMutation,} from "../redux/slices/api/userApiSlice";
-import ViewNotification from "./ViewNotification";
-
-const ICONS = {
-  alert: (
-    <HiBellAlert className='h-5 w-5 text-content-secondary group-hover:text-indigo-600' />
-  ),
-  message: (
-    <BiSolidMessageRounded className='h-5 w-5 text-content-secondary group-hover:text-indigo-600' />
-  ),
-};
+import { Popover, Transition } from "@headlessui/react";
+import { Fragment } from "react";
+import { FiBell, FiCheck, FiMessageSquare } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import {
+  useGetNotificationsQuery,
+  useMarkNotiAsReadMutation,
+} from "../redux/slices/api/userApiSlice";
+import { formatDate } from "../utils";
 
 export default function NotificationPanel() {
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
-
-  const { data, refetch } = useGetNotificationsQuery();
-  const [markAsRead] = useMarkNotiAsReadMutation();
-
-  const viewHandler = (el) => {
-    setSelected(el);
-    readHandler("one", el._id);
-    setOpen(true);
+  const { data, error, isLoading } = useGetNotificationsQuery();
+  const [markAsRead, { isLoading: isMarking }] = useMarkNotiAsReadMutation();
+  const notifications = data?.notifications || [];
+  const unread = data?.unreadCount || 0;
+  const read = async (type, id = "") => {
+    try {
+      await markAsRead({ type, id }).unwrap();
+    } catch (error) {
+      toast.error(error?.data?.message || "Не удалось отметить уведомления");
+    }
   };
-
-  const readHandler = async (type, id) => {
-    await markAsRead({ type, id }).unwrap();
-
-    refetch();
-  };
-
   return (
-    <>
-      <Popover className='relative'>
-        <Popover.Button className='inline-flex items-center outline-none'>
-          <div className='w-8 h-8 flex items-center justify-center text-content relative'>
-            <IoIosNotificationsOutline className='text-2xl' />
-            {data?.length > 0 && (
-              <span className='absolute text-center top-0 right-1 text-sm text-white font-semibold w-4 h-4 rounded-full bg-red-600'>
-                {data?.length}
-              </span>
-            )}
-          </div>
-        </Popover.Button>
-
-        <Transition
-          as={Fragment}
-          enter='transition ease-out duration-200'
-          enterFrom='opacity-0 translate-y-1'
-          enterTo='opacity-100 translate-y-0'
-          leave='transition ease-in duration-150'
-          leaveFrom='opacity-100 translate-y-0'
-          leaveTo='opacity-0 translate-y-1'
-        >
-          <Popover.Panel className='absolute -right-16 md:-right-2 z-10 mt-5 flex w-screen max-w-max px-4'>
-            {({ close }) =>
-              data?.length > 0 && (
-                <div className='w-screen max-w-md flex-auto overflow-hidden rounded-3xl bg-surface text-sm leading-6 shadow-lg ring-1 ring-gray-900/5'>
-                  <div className='p-4'>
-                    {data?.slice(0, 5).map((item, index) => (
-                      <div
-                        key={item._id + index}
-                        className='group relative flex gap-x-4 rounded-lg p-4 hover:bg-surface-muted'
-                      >
-                        <div className='mt-1 h-8 w-8 flex items-center justify-center rounded-lg bg-gray-200 group-hover:bg-surface-raised'>
-                          {ICONS[item.notiType]}
-                        </div>
-
-                        <div
-                          className='cursor-pointer'
-                          onClick={() => viewHandler(item)}
-                        >
-                          <div className='flex items-center gap-3 font-semibold text-content capitalize'>
-                            <p> {item.notiType}</p>
-                            <span className='text-xs font-normal lowercase'>
-                              {moment(item.createdAt).fromNow()}
-                            </span>
-                          </div>
-                          <p className='line-clamp-1 mt-1 text-content'>
-                            {item.text}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className='grid grid-cols-2 divide-x divide-line bg-surface'>
-                    <button
-                      className='flex items-center justify-center gap-x-2.5 p-3 font-semibold text-blue-500 hover:bg-surface-muted'
-                      onClick={() => readHandler("all", "")}
-                      type='button'
-                    >
-                      Прочитать все
-                    </button>
-                    {/* Раньше дальше пятого уведомления попасть было некуда. */}
-                    <Link
-                      className='flex items-center justify-center gap-x-2.5 p-3 font-semibold text-blue-500 hover:bg-surface-muted'
-                      onClick={() => close()}
-                      to='/notifications'
-                    >
-                      Все уведомления
-                    </Link>
-                  </div>
-                </div>
-              )
-            }
-          </Popover.Panel>
-        </Transition>
-      </Popover>
-      <ViewNotification open={open} setOpen={setOpen} el={selected} />
-    </>
+    <Popover className='relative'>
+      <Popover.Button
+        className='ui-icon-button relative'
+        aria-label='Уведомления'
+        title='Уведомления'
+      >
+        <FiBell size={18} />
+        {unread > 0 && (
+          <span className='absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-medium text-white'>
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </Popover.Button>
+      <Transition
+        as={Fragment}
+        enter='transition duration-150'
+        enterFrom='opacity-0'
+        enterTo='opacity-100'
+        leave='transition duration-100'
+        leaveFrom='opacity-100'
+        leaveTo='opacity-0'
+      >
+        <Popover.Panel className='fixed left-4 right-4 top-16 z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-panel sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-[360px]'>
+          {({ close }) => (
+            <>
+              <div className='flex items-center justify-between gap-3 border-b border-line px-4 py-3'>
+                <h2 className='text-sm font-semibold'>Уведомления</h2>
+                {unread > 0 && (
+                  <button
+                    type='button'
+                    disabled={isMarking}
+                    className='ui-icon-button'
+                    onClick={() => read("all")}
+                    title='Прочитать все'
+                    aria-label='Прочитать все'
+                  >
+                    <FiCheck />
+                  </button>
+                )}
+              </div>
+              <div className='max-h-[60dvh] overflow-y-auto'>
+                {notifications.slice(0, 5).map((item) => (
+                  <Link
+                    key={item._id}
+                    to={
+                      item.conversation
+                        ? "/messages"
+                        : item.task?._id
+                          ? "/task/" + item.task._id
+                          : item.project
+                            ? `/projects/${item.project}/workspace?tab=control&view=${item.projectSection === "reports" ? "reports" : "approvals"}`
+                            : "/notifications"
+                    }
+                    onClick={() => {
+                      read("one", item._id);
+                      close();
+                    }}
+                    className='flex items-start gap-3 border-b border-line px-4 py-4 hover:bg-surface-muted'
+                  >
+                    <FiMessageSquare
+                      className='mt-1 shrink-0 text-brand'
+                      size={16}
+                    />
+                    <span className='min-w-0'>
+                      <span className='line-clamp-3 text-sm leading-6'>
+                        {item.text}
+                      </span>
+                      <span className='mt-1 block text-xs text-content-muted'>
+                        {formatDate(item.createdAt)}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+                {!notifications.length && (
+                  <p className='px-4 py-8 text-center text-sm text-content-muted'>
+                    {isLoading
+                      ? "Загрузка…"
+                      : error
+                        ? "Не удалось загрузить уведомления"
+                        : "Новых уведомлений нет"}
+                  </p>
+                )}
+              </div>
+              <Link
+                to='/notifications'
+                onClick={close}
+                className='block border-t border-line px-4 py-3 text-center text-xs font-medium text-brand hover:bg-surface-muted'
+              >
+                Все уведомления
+              </Link>
+            </>
+          )}
+        </Popover.Panel>
+      </Transition>
+    </Popover>
   );
 }

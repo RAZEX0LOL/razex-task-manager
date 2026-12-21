@@ -1,6 +1,6 @@
 import asyncHandler from "express-async-handler";
 import mongoose from "mongoose";
-import OpenAI from "openai";
+import { getOpenAIClient } from "../utils/openaiClient.js";
 import AuditLog from "../models/auditLogModel.js";
 import Project from "../models/projectModel.js";
 import Task from "../models/taskModel.js";
@@ -101,10 +101,7 @@ const getChangedFields = (before, after, fields) =>
       to: after[field],
     }));
 
-const createOpenAIClient = () =>
-  process.env.OPENAI_API_KEY
-    ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    : null;
+const createOpenAIClient = () => getOpenAIClient();
 
 const normalizeRecommendations = (recommendations) => {
   if (Array.isArray(recommendations)) {

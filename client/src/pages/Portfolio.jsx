@@ -17,12 +17,12 @@ const HEALTH_STYLES = {
 };
 
 const Metric = ({ icon, label, value }) => (
-  <div className='bg-surface rounded-md p-5 flex items-center justify-between gap-4'>
+  <div className='ui-stat flex items-center justify-between gap-4'>
     <div>
       <p className='text-sm text-content-secondary'>{label}</p>
       <p className='text-2xl font-semibold text-content mt-2'>{value}</p>
     </div>
-    <div className='w-10 h-10 rounded-full bg-blue-600/20 text-blue-300 flex items-center justify-center'>
+    <div className='flex h-10 w-10 items-center justify-center rounded-md bg-teal-600/10 text-teal-600 dark:text-teal-300'>
       {icon}
     </div>
   </div>
@@ -44,9 +44,11 @@ const Portfolio = () => {
 
   return (
     <div className='w-full flex flex-col gap-6'>
-      <Title title='Портфель проектов' />
+      <div>
+        <Title title='Портфель проектов' />
+      </div>
 
-      <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4'>
+      <div className='grid grid-cols-2 border-y border-line py-3 xl:grid-cols-5'>
         <Metric icon={<FiFolder />} label='Проекты' value={summary.totalProjects || 0} />
         <Metric icon={<FiCheckCircle />} label='Задачи' value={summary.totalTasks || 0} />
         <Metric icon={<FiAlertTriangle />} label='Просрочено' value={summary.overdueTasks || 0} />
@@ -54,9 +56,9 @@ const Portfolio = () => {
         <Metric icon={<FiTrendingUp />} label='Доработки' value={summary.changesRequested || 0} />
       </div>
 
-      <section className='bg-surface rounded-md overflow-hidden'>
+      <section className='min-w-0'>
         <div className='p-5 border-b border-line flex items-center justify-between'>
-          <h3 className='text-lg font-semibold text-content'>Состояние проектов</h3>
+          <h2 className='ui-section-title'>Состояние проектов</h2>
           <span className='text-sm text-content-muted'>{projects.length} всего</span>
         </div>
 
@@ -70,7 +72,7 @@ const Portfolio = () => {
                     ? "/tasks?project=none"
                     : `/projects/${project._id}`
                 }
-                className='grid grid-cols-1 xl:grid-cols-[1.3fr_0.8fr_0.8fr_0.8fr_0.8fr] gap-3 p-5 hover:bg-surface-muted/40'
+                className='grid grid-cols-2 gap-4 border-b border-line py-5 transition hover:bg-surface-muted/60 lg:grid-cols-[1.8fr_1fr_0.8fr_1fr_1fr]'
               >
                 <div className='min-w-0'>
                   <div className='flex items-center gap-2 text-sm text-content-muted'>
@@ -89,10 +91,10 @@ const Portfolio = () => {
                 </div>
 
                 <div>
-                  <p className='text-xs text-content-muted'>Здоровье</p>
+                  <p className='text-xs text-content-muted'>Состояние</p>
                   <span
                     className={clsx(
-                      "mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold",
+                      "mt-2 inline-flex rounded-md px-3 py-1 text-xs font-semibold",
                       HEALTH_STYLES[project.portfolio.health]
                     )}
                   >

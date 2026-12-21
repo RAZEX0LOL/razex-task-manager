@@ -13,12 +13,12 @@ const EmptyState = ({
 }) => (
   <div
     className={clsx(
-      "flex flex-col items-center rounded-md bg-surface px-6 py-12 text-center",
+      "flex min-w-0 flex-col items-center px-6 py-12 text-center",
       className
     )}
   >
     {icon && (
-      <span className='mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-muted text-2xl text-content-secondary'>
+      <span className='mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-line text-xl text-content-muted'>
         {icon}
       </span>
     )}
@@ -32,14 +32,14 @@ const EmptyState = ({
     {action &&
       (action.to ? (
         <Link
-          className='mt-5 rounded-md bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+          className='ui-button ui-button-primary mt-5'
           to={action.to}
         >
           {action.label}
         </Link>
       ) : (
         <button
-          className='mt-5 rounded-md bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+          className='ui-button ui-button-primary mt-5'
           onClick={action.onClick}
           type='button'
         >

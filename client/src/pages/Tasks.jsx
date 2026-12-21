@@ -10,6 +10,7 @@ import {useGetAllTaskQuery} from "../redux/slices/api/taskApiSlice";
 import {canCreateTask, canManageWork} from "../utils";
 import {buildApiUrl} from "../utils/uploads";
 import {useSelector} from "react-redux";
+import SearchField from "../components/SearchField";
 
 const TABS = [
   { title: "Доска", icon: <MdGridView /> },
@@ -27,7 +28,7 @@ const Tasks = () => {
   const searchTerm = searchParams.get("search") || "";
   const projectId = searchParams.get("project") || "";
 
-  const [selected, setSelected] = useState(0);
+  const selected = searchParams.get("view") === "list" ? 1 : 0;
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
 
@@ -41,6 +42,7 @@ const Tasks = () => {
     due: searchParams.get("due") || "",
     priority: searchParams.get("priority") || "",
     project: projectId,
+    review: searchParams.get("review") || "",
     stage: status || searchParams.get("stage") || "",
   };
 
@@ -65,6 +67,7 @@ const Tasks = () => {
         priority: filters.priority,
         assignee: filters.assignee,
         due: filters.due,
+        review: filters.review,
         search: searchTerm,
       }).filter(([, value]) => value)
     );
@@ -74,13 +77,13 @@ const Tasks = () => {
 
   // Пустой результат из-за фильтра и пустой проект - разные ситуации.
   const hasActiveFilters = Boolean(
-    filters.assignee || filters.due || filters.priority || filters.project || searchTerm
+    filters.assignee || filters.due || filters.priority || filters.project || filters.stage || filters.review || searchTerm
   );
 
   const resetFilters = () => {
     const next = new URLSearchParams();
 
-    if (searchTerm) next.set("search", searchTerm);
+    if (selected) next.set("view", "list");
     setSearchParams(next, { replace: true });
   };
 
@@ -92,6 +95,7 @@ const Tasks = () => {
     priority: filters.priority,
     assignee: filters.assignee,
     due: filters.due,
+    review: filters.review,
     limit,
   });
 
@@ -125,7 +129,7 @@ const Tasks = () => {
           {error?.data?.message || "Проверьте соединение с сервером и повторите."}
         </p>
         <button
-          className='mt-5 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+          className='mt-5 rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500'
           onClick={() => refetch()}
           type='button'
         >
@@ -136,23 +140,25 @@ const Tasks = () => {
   }
 
   return (
-    <div className='w-full'>
-      <div className='flex items-center justify-between mb-4'>
-        <Title
-          title={
-            projectId === "none"
-              ? "Задачи без проекта"
-              : projectId
-              ? "Задачи проекта"
-              : status
-              ? `${statusMap[status.toLowerCase()] || status} задачи`
-              : "задачи"
-          }
-        />
+    <div className='flex w-full flex-col gap-5'>
+      <div className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
+        <div>
+          <Title
+            title={
+              projectId === "none"
+                ? "Задачи без проекта"
+                : projectId
+                ? "Задачи проекта"
+                : status
+                ? `${statusMap[status.toLowerCase()] || status} задачи`
+                : "Задачи"
+            }
+          />
+        </div>
 
         <div className='flex flex-wrap items-center gap-2'>
           <button
-            className='inline-flex items-center gap-2 rounded-md bg-surface px-4 py-2 text-sm font-semibold text-content-secondary hover:bg-surface-raised'
+            className='ui-button ui-button-secondary'
             onClick={exportCsv}
             title='Выгрузить задачи с учетом текущих фильтров'
             type='button'
@@ -165,11 +171,16 @@ const Tasks = () => {
             <Button
               label='Создать задачу'
               icon={<IoMdAdd className='text-lg' />}
-              className='flex flex-row-reverse gap-1 items-center bg-blue-600 text-white rounded-md py-2 2xl:py-2.5'
+              className='flex-row-reverse bg-teal-600 text-white hover:bg-teal-500'
               onClick={() => setOpen(true)}
             />
           )}
         </div>
+      </div>
+
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <SearchField placeholder='Найти задачу…' className='w-full sm:max-w-sm' />
+        <span className='text-xs text-content-muted' role='status'>{isFetching ? "Обновление…" : `Задач: ${data?.total || 0}`}</span>
       </div>
 
       {/* На страницах-срезах (/todo, /completed) этап задан маршрутом. */}
@@ -183,12 +194,7 @@ const Tasks = () => {
       )}
 
       <div>
-        <Tabs tabs={TABS} setSelected={setSelected}>
-          {selected === 0 && !status && (
-            <p className='py-3 text-sm text-content-muted'>
-              Перетащите карточку в другую колонку, чтобы изменить этап задачи.
-            </p>
-          )}
+        <Tabs tabs={TABS} selected={selected} setSelected={(index) => updateFilter("view", index ? "list" : "")}>
 
           {!data?.tasks?.length ? (
             <EmptyState
@@ -216,14 +222,14 @@ const Tasks = () => {
           )}
         </Tabs>
 
-        <div className='mt-6 flex flex-col items-center gap-3'>
+        <div className='mt-2 flex flex-col items-center gap-3'>
           <p className='text-sm text-content-secondary'>
             Показано {data?.tasks?.length || 0} из {data?.total || 0}
           </p>
 
           {data?.hasMore && (
             <button
-              className='rounded-md bg-surface-raised px-5 py-2 text-sm font-semibold text-content hover:bg-surface-raised disabled:opacity-60'
+              className='ui-button ui-button-secondary'
               disabled={isFetching || limit >= MAX_PAGE_SIZE}
               onClick={() => setLimit((value) => Math.min(value + PAGE_SIZE, MAX_PAGE_SIZE))}
               type='button'

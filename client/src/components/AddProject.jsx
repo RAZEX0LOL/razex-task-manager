@@ -85,9 +85,9 @@ const AddProject = ({ open, setOpen, project }) => {
       <form onSubmit={handleSubmit(onSubmit)}>
         <Dialog.Title
           as='h2'
-          className='text-base font-bold leading-6 text-content mb-4'
+          className='mb-4 text-xl font-bold leading-6 text-content'
         >
-          {project ? "ОБНОВИТЬ ПРОЕКТ" : "СОЗДАТЬ ПРОЕКТ"}
+          {project ? "Обновить проект" : "Создать проект"}
         </Dialog.Title>
 
         <div className='mt-2 flex flex-col gap-5'>
@@ -97,7 +97,7 @@ const AddProject = ({ open, setOpen, project }) => {
               type='text'
               name='name'
               label='Название'
-              className='w-full rounded'
+              className='w-full'
               register={register("name", {
                 required: "Название проекта обязательно",
               })}
@@ -108,7 +108,7 @@ const AddProject = ({ open, setOpen, project }) => {
               type='text'
               name='code'
               label='Код'
-              className='w-full rounded'
+              className='w-full'
               register={register("code")}
               error={errors.code ? errors.code.message : ""}
             />
@@ -127,7 +127,7 @@ const AddProject = ({ open, setOpen, project }) => {
               type='date'
               name='startDate'
               label='Дата старта'
-              className='w-full rounded'
+              className='w-full'
               register={register("startDate")}
               error={errors.startDate ? errors.startDate.message : ""}
             />
@@ -136,7 +136,7 @@ const AddProject = ({ open, setOpen, project }) => {
               type='date'
               name='endDate'
               label='Дата завершения'
-              className='w-full rounded'
+              className='w-full'
               register={register("endDate")}
               error={errors.endDate ? errors.endDate.message : ""}
             />
@@ -147,7 +147,7 @@ const AddProject = ({ open, setOpen, project }) => {
             type='number'
             name='budget'
             label='Бюджет'
-            className='w-full rounded'
+            className='w-full'
             register={register("budget", { min: 0 })}
             error={errors.budget ? errors.budget.message : ""}
           />
@@ -156,7 +156,7 @@ const AddProject = ({ open, setOpen, project }) => {
             <div className='w-full'>
               <label
                 htmlFor='project-manager'
-                className='block text-sm font-medium text-content mb-2'
+                className='mb-2 block text-sm font-medium text-content-secondary'
               >
                 Руководитель проекта
               </label>
@@ -164,7 +164,7 @@ const AddProject = ({ open, setOpen, project }) => {
                 id='project-manager'
                 value={manager}
                 onChange={(event) => setManager(event.target.value)}
-                className='w-full h-11 rounded bg-surface-muted px-3 py-2 border border-line text-content outline-none text-sm focus:ring-2 ring-blue-300'
+                className='ui-select'
                 disabled={isUsersLoading}
               >
                 <option value=''>
@@ -194,11 +194,11 @@ const AddProject = ({ open, setOpen, project }) => {
           />
 
           <div className='w-full'>
-            <p className='text-content'>Описание</p>
+            <p className='mb-2 text-sm font-medium text-content-secondary'>Описание</p>
             <textarea
               name='description'
               {...register("description")}
-              className='w-full min-h-28 bg-transparent px-3 py-2 border border-line placeholder:text-content-muted text-content outline-none text-base focus:ring-2 ring-blue-300'
+              className='ui-input min-h-28'
             />
           </div>
         </div>
@@ -211,13 +211,13 @@ const AddProject = ({ open, setOpen, project }) => {
           <div className='py-3 mt-4 sm:flex sm:flex-row-reverse gap-4'>
             <Button
               type='submit'
-              className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto'
+              className='ui-button-primary px-8 sm:w-auto'
               label='Сохранить'
             />
 
             <Button
               type='button'
-              className='bg-surface px-5 text-sm font-semibold text-content sm:w-auto'
+              className='ui-button-secondary px-5 sm:w-auto'
               onClick={() => setOpen(false)}
               label='Отмена'
             />

@@ -1,112 +1,71 @@
-import clsx from "clsx";
 import { FiCpu } from "react-icons/fi";
 import { useGetSuggestionStatsQuery } from "../redux/slices/api/taskApiSlice";
 
-const SOURCE_LABELS = {
-  openai: "AI-модель",
-  heuristic: "Эвристика",
-};
+const SOURCE_LABELS = { openai: "AI-модель", heuristic: "Эвристика" };
 
-const Metric = ({ hint, label, tone, value }) => (
-  <div className='rounded-md bg-surface-muted p-4'>
-    <p className='text-xs text-content-muted'>{label}</p>
-    <p className={clsx("mt-2 text-2xl font-semibold", tone || "text-content")}>{value}</p>
-    {hint && <p className='mt-1 text-xs text-content-muted'>{hint}</p>}
-  </div>
-);
-
-// Раньше о качестве подбора можно было рассуждать только на словах:
-// теперь видно, как часто руководитель соглашается с рекомендацией.
 const SuggestionQuality = () => {
-  const { data, isLoading } = useGetSuggestionStatsQuery();
+  const { data, isLoading, error } = useGetSuggestionStatsQuery();
   const stats = data?.stats;
-
-  if (isLoading) return null;
-
-  if (!stats?.decided) {
-    return (
-      <section className='rounded-md bg-surface p-5'>
-        <div className='mb-2 flex items-center gap-2 text-content'>
-          <FiCpu className='text-violet-400' />
-          <h3 className='text-lg font-semibold'>Качество AI-подбора</h3>
-        </div>
-        <p className='text-sm text-content-muted'>
-          Пока нет завершённых рекомендаций. Воспользуйтесь подбором исполнителей
-          при создании задачи — статистика соберётся автоматически.
-          {stats?.pending ? ` Ожидают решения: ${stats.pending}.` : ""}
-        </p>
-      </section>
-    );
-  }
-
+  if (isLoading || error) return null;
   return (
-    <section className='rounded-md bg-surface p-5'>
-      <div className='mb-4 flex items-center justify-between gap-3'>
-        <div className='flex items-center gap-2 text-content'>
-          <FiCpu className='text-violet-400' />
-          <h3 className='text-lg font-semibold'>Качество AI-подбора</h3>
-        </div>
-        <span className='text-sm text-content-muted'>
-          решений: {stats.decided}
-          {stats.pending ? ` · ожидают: ${stats.pending}` : ""}
+    <details className='border-b border-line pb-4'>
+      <summary className='flex min-h-9 cursor-pointer list-none items-center gap-2 text-sm text-content-secondary hover:text-brand'>
+        <FiCpu size={16} />
+        <span className='flex-1 font-medium'>
+          Качество подбора исполнителей
         </span>
-      </div>
-
-      <div className='grid grid-cols-2 gap-3 xl:grid-cols-4'>
-        <Metric
-          hint='назначен кто-то из предложенных'
-          label='Принято рекомендаций'
-          tone='text-emerald-400'
-          value={`${stats.acceptanceRate}%`}
-        />
-        <Metric
-          hint='назначен первый кандидат'
-          label='Попадание в топ-1'
-          tone='text-blue-400'
-          value={`${stats.topHitRate}%`}
-        />
-        <Metric label='Из списка' value={stats.outcomes.listed} />
-        <Metric
-          label='Мимо рекомендаций'
-          tone='text-rose-400'
-          value={stats.outcomes.rejected}
-        />
-      </div>
-
-      {stats.bySource.length > 0 && (
-        <div className='mt-4'>
-          <p className='mb-2 text-xs uppercase tracking-wide text-content-muted'>
-            По источнику рекомендации
-          </p>
-          <div className='flex flex-col gap-2'>
-            {stats.bySource.map((row) => (
-              <div
-                className='flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-muted px-3 py-2 text-sm'
-                key={row.source}
-              >
-                <span className='text-content'>
-                  {SOURCE_LABELS[row.source] || row.source}
-                </span>
-                <span className='text-content-muted'>
-                  принято {row.acceptanceRate}% из {row.total} · средняя уверенность{" "}
-                  {Math.round(row.averageConfidence * 100)}%
-                </span>
+        <span className='text-xs text-content-muted'>
+          Решений: {stats?.decided || 0}
+        </span>
+      </summary>
+      {!stats?.decided ? (
+        <p className='py-4 text-sm text-content-muted'>
+          Нет оценённых рекомендаций
+          {stats?.pending ? `. Ожидают решения: ${stats.pending}` : ""}.
+        </p>
+      ) : (
+        <div className='mt-4 space-y-4'>
+          <div className='grid grid-cols-2 border-y border-line py-2 xl:grid-cols-4'>
+            {[
+              {
+                label: "Принято рекомендаций",
+                value: stats.acceptanceRate + "%",
+              },
+              {
+                label: "Выбран первый кандидат",
+                value: stats.topHitRate + "%",
+              },
+              { label: "Назначено из списка", value: stats.outcomes.listed },
+              {
+                label: "Выбран другой сотрудник",
+                value: stats.outcomes.rejected,
+              },
+            ].map((item) => (
+              <div key={item.label} className='ui-stat'>
+                <p className='text-xs text-content-muted'>{item.label}</p>
+                <p className='mt-2 text-2xl font-semibold tabular-nums'>
+                  {item.value}
+                </p>
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {stats.byRole.length > 0 && (
-        <div className='mt-4'>
-          <p className='mb-2 text-xs uppercase tracking-wide text-content-muted'>
-            По рекомендованному направлению
-          </p>
+          {(stats.bySource || []).map((row) => (
+            <div
+              key={row.source}
+              className='flex flex-wrap justify-between gap-2 border-b border-line py-2 text-xs'
+            >
+              <span>{SOURCE_LABELS[row.source] || row.source}</span>
+              <span className='text-content-muted'>
+                Принято {row.acceptanceRate}% из {row.total} · уверенность{" "}
+                {Math.round(row.averageConfidence * 100)}%
+              </span>
+            </div>
+          ))}
           <div className='flex flex-wrap gap-2'>
-            {stats.byRole.map((row) => (
+            {(stats.byRole || []).map((row) => (
               <span
-                className='rounded-full bg-surface-muted px-3 py-1 text-xs text-content-secondary'
                 key={row.role}
+                className='ui-badge bg-surface-muted text-content-secondary'
               >
                 {row.role}: {row.acceptanceRate}% ({row.accepted}/{row.total})
               </span>
@@ -114,7 +73,7 @@ const SuggestionQuality = () => {
           </div>
         </div>
       )}
-    </section>
+    </details>
   );
 };
 

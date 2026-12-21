@@ -26,7 +26,7 @@ const ThemeToggle = () => {
   return (
     <button
       aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
-      className='flex h-8 w-8 items-center justify-center rounded-full text-content-secondary transition hover:bg-surface-raised hover:text-content'
+      className='ui-icon-button'
       onClick={toggle}
       title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
       type='button'

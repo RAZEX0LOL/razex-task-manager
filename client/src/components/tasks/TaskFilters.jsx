@@ -1,4 +1,4 @@
-import clsx from "clsx";
+import { useState } from "react";
 import { FiFilter, FiX } from "react-icons/fi";
 import { useGetProjectsQuery } from "../../redux/slices/api/projectApiSlice";
 import { useGetTeamListsQuery } from "../../redux/slices/api/userApiSlice";
@@ -11,10 +11,10 @@ const DUE_OPTIONS = [
 ];
 
 const Select = ({ label, onChange, options, value }) => (
-  <label className='flex flex-col gap-1 text-xs text-content-muted'>
+  <label className='flex min-w-0 flex-col gap-1.5 text-xs text-content-muted'>
     {label}
     <select
-      className='min-w-40 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-content outline-none focus:border-blue-500'
+      className='ui-select'
       onChange={(event) => onChange(event.target.value)}
       value={value}
     >
@@ -28,6 +28,7 @@ const Select = ({ label, onChange, options, value }) => (
 );
 
 const TaskFilters = ({ filters, onChange, onReset, user }) => {
+  const [expanded, setExpanded] = useState(false);
   const { data: projectsData } = useGetProjectsQuery();
   // Список сотрудников доступен только руководителям — не запрашиваем его зря.
   const canFilterByAssignee = canViewTeamReports(user);
@@ -39,21 +40,24 @@ const TaskFilters = ({ filters, onChange, onReset, user }) => {
   const activeCount = Object.values(filters).filter(Boolean).length;
 
   return (
-    <section className='mb-4 rounded-md bg-surface p-4'>
-      <div className='mb-3 flex items-center justify-between gap-3'>
-        <div className='flex items-center gap-2 text-content'>
+    <section className='border-b border-line pb-4'>
+      <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
+        <button type='button' onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls='task-filter-fields' className='ui-button ui-button-ghost sm:hidden'>
           <FiFilter />
-          <h3 className='text-sm font-semibold'>Фильтры</h3>
+          <span>Фильтры</span>
           {activeCount > 0 && (
-            <span className='rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white'>
+            <span className='rounded-md bg-teal-600 px-2 py-0.5 text-xs text-white'>
               {activeCount}
             </span>
           )}
-        </div>
+        </button>
+        <label className='flex min-h-9 items-center gap-2 text-sm text-content-secondary'>
+          <input type='checkbox' className='h-4 w-4' checked={filters.assignee === "me"} onChange={(event) => onChange("assignee", event.target.checked ? "me" : "")} />Только мои задачи
+        </label>
 
         {activeCount > 0 && (
           <button
-            className='inline-flex items-center gap-1 text-sm text-content-secondary hover:text-content'
+            className='inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold text-content-secondary hover:bg-surface-muted hover:text-content'
             onClick={onReset}
             type='button'
           >
@@ -63,7 +67,7 @@ const TaskFilters = ({ filters, onChange, onReset, user }) => {
         )}
       </div>
 
-      <div className='flex flex-wrap gap-3'>
+      <div id='task-filter-fields' className={`${expanded ? "grid" : "hidden"} grid-cols-1 gap-3 sm:grid sm:grid-cols-3 xl:grid-cols-6`}>
         <Select
           label='Этап'
           onChange={(value) => onChange("stage", value)}
@@ -126,20 +130,14 @@ const TaskFilters = ({ filters, onChange, onReset, user }) => {
           ]}
           value={filters.assignee}
         />
+        <Select label='Приёмка' value={filters.review || ""} onChange={(value) => onChange("review", value)} options={[
+          { value: "", label: "Любая" },
+          { value: "pending", label: "На приёмке" },
+          { value: "approved", label: "Принято" },
+          { value: "changes requested", label: "Доработки" },
+          { value: "not requested", label: "Не запрошена" },
+        ]} />
       </div>
-
-      <button
-        className={clsx(
-          "mt-3 rounded-full px-3 py-1 text-xs font-semibold transition",
-          filters.assignee === "me"
-            ? "bg-blue-600 text-white"
-            : "bg-surface-muted text-content-secondary hover:bg-surface-raised"
-        )}
-        onClick={() => onChange("assignee", filters.assignee === "me" ? "" : "me")}
-        type='button'
-      >
-        Только мои задачи
-      </button>
     </section>
   );
 };

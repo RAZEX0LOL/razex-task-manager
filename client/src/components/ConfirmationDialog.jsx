@@ -5,14 +5,14 @@ import Button from "./Button";
 import ModalWrapper from "./ModalWrapper";
 
 export default function ConfirmatioDialog({
-                                            open,
-                                            setOpen,
-                                            msg,
-                                            onClick = () => {},
-                                            type = "delete",
-                                            setMsg = () => {},
-                                            setType = () => {},
-                                          }) {
+  open,
+  setOpen,
+  msg,
+  onClick = () => {},
+  type = "delete",
+  setMsg = () => {},
+  setType = () => {},
+}) {
   const closeDialog = () => {
     setType("delete");
     setMsg(null);
@@ -20,53 +20,53 @@ export default function ConfirmatioDialog({
   };
 
   return (
-      <>
-        <ModalWrapper open={open} setOpen={closeDialog}>
-          <div className='py-4 w-full flex flex-col gap-4 items-center justify-center'>
-            <Dialog.Title as='h3' className=''>
-              <p
-                  className={clsx(
-                      "p-3 rounded-full ",
-                      type === "restore" || type === "restoreAll"
-                          ? "text-yellow-600 bg-yellow-100"
-                          : "text-red-600 bg-red-200"
-                  )}
-              >
-                <FaQuestion size={60} />
-              </p>
-            </Dialog.Title>
+    <>
+      <ModalWrapper open={open} setOpen={closeDialog}>
+        <div className='flex w-full flex-col items-center justify-center gap-4 py-4'>
+          <Dialog.Title as='h3'>
+            <span
+              className={clsx(
+                "flex h-16 w-16 items-center justify-center rounded-lg",
+                type === "restore" || type === "restoreAll"
+                  ? "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300"
+                  : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"
+              )}
+            >
+              <FaQuestion size={34} />
+            </span>
+          </Dialog.Title>
 
-            <p className='text-center text-content-muted'>
-              {msg ?? "Вы уверены, что хотите удалить выбранную запись?"}
-            </p>
+          <p className='text-center text-content-muted'>
+            {msg ?? "Вы уверены, что хотите удалить выбранную запись?"}
+          </p>
 
-            <div className='bg-surface py-3 sm:flex sm:flex-row-reverse gap-4'>
-              <Button
-                  type='button'
-                  className={clsx(
-                      " px-8 text-sm font-semibold text-white sm:w-auto",
-                      type === "restore" || type === "restoreAll"
-                          ? "bg-yellow-600"
-                          : "bg-red-600 hover:bg-red-500"
-                  )}
-                  onClick={onClick}
-                  label={
-                    type === "restore" || type === "restoreAll"
-                        ? "Восстановить"
-                        : "Удалить"
-                  }
-              />
+          <div className='flex flex-col gap-3 bg-surface py-3 sm:flex-row-reverse'>
+            <Button
+              type='button'
+              className={clsx(
+                "px-8 text-white sm:w-auto",
+                type === "restore" || type === "restoreAll"
+                  ? "bg-amber-600 hover:bg-amber-500"
+                  : "bg-rose-600 hover:bg-rose-500"
+              )}
+              onClick={onClick}
+              label={
+                type === "restore" || type === "restoreAll"
+                  ? "Восстановить"
+                  : "Удалить"
+              }
+            />
 
-              <Button
-                  type='button'
-                  className='bg-surface px-8 text-sm font-semibold text-content sm:w-auto border'
-                  onClick={() => closeDialog()}
-                  label='Отмена'
-              />
-            </div>
+            <Button
+              type='button'
+              className='ui-button-secondary px-8 sm:w-auto'
+              onClick={() => closeDialog()}
+              label='Отмена'
+            />
           </div>
-        </ModalWrapper>
-      </>
+        </div>
+      </ModalWrapper>
+    </>
   );
 }
 
@@ -76,39 +76,36 @@ export function UserAction({ open, setOpen, onClick = () => {} }) {
   };
 
   return (
-      <>
-        <ModalWrapper open={open} setOpen={closeDialog}>
-          <div className='py-4 w-full flex flex-col gap-4 items-center justify-center'>
-            <Dialog.Title as='h3' className=''>
-              <p className={clsx("p-3 rounded-full ", "text-red-600 bg-red-200")}>
-                <FaQuestion size={60} />
-              </p>
-            </Dialog.Title>
+    <>
+      <ModalWrapper open={open} setOpen={closeDialog}>
+        <div className='flex w-full flex-col items-center justify-center gap-4 py-4'>
+          <Dialog.Title as='h3'>
+            <span className='flex h-16 w-16 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'>
+              <FaQuestion size={34} />
+            </span>
+          </Dialog.Title>
 
-            <p className='text-center text-content-muted'>
-              {"Вы уверены, что хотите активировать или деактивировать этот аккаунт?"}
-            </p>
+          <p className='text-center text-content-muted'>
+            {"Вы уверены, что хотите активировать или деактивировать этот аккаунт?"}
+          </p>
 
-            <div className='bg-surface py-3 sm:flex sm:flex-row-reverse gap-4'>
-              <Button
-                  type='button'
-                  className={clsx(
-                      " px-8 text-sm font-semibold text-white sm:w-auto",
-                      "bg-red-600 hover:bg-red-500"
-                  )}
-                  onClick={onClick}
-                  label={"Да"}
-              />
+          <div className='flex flex-col gap-3 bg-surface py-3 sm:flex-row-reverse'>
+            <Button
+              type='button'
+              className='ui-button-primary px-8 sm:w-auto'
+              onClick={onClick}
+              label={"Да"}
+            />
 
-              <Button
-                  type='button'
-                  className='bg-surface px-8 text-sm font-semibold text-content sm:w-auto border'
-                  onClick={() => closeDialog()}
-                  label='Нет'
-              />
-            </div>
+            <Button
+              type='button'
+              className='ui-button-secondary px-8 sm:w-auto'
+              onClick={() => closeDialog()}
+              label='Нет'
+            />
           </div>
-        </ModalWrapper>
-      </>
+        </div>
+      </ModalWrapper>
+    </>
   );
 }

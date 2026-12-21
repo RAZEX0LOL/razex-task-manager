@@ -1,11 +1,19 @@
-import {useForm} from "react-hook-form";
-import {useDispatch, useSelector} from "react-redux";
-import {useNavigate} from "react-router-dom";
-import {toast} from "sonner";
-import {Button, Loading, Textbox} from "../components";
-import {useLoginMutation} from "../redux/slices/api/authApiSlice";
-import {setCredentials} from "../redux/slices/authSlice";
-import {useEffect} from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import {
+  FiArrowRight,
+  FiCheckSquare,
+  FiEye,
+  FiEyeOff,
+  FiLoader,
+} from "react-icons/fi";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { Textbox } from "../components";
+import ThemeToggle from "../components/ThemeToggle";
+import { useLoginMutation } from "../redux/slices/api/authApiSlice";
+import { setCredentials } from "../redux/slices/authSlice";
 
 const Login = () => {
   const { user } = useSelector((state) => state.auth);
@@ -14,95 +22,106 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm();
-
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [login, { isLoading }] = useLoginMutation();
-
   const handleLogin = async (data) => {
     try {
-      const res = await login(data).unwrap();
-
-      dispatch(setCredentials(res));
-      navigate("/");
-    } catch (err) {
-      toast.error(err?.data?.message || err.error);
+      const result = await login(data).unwrap();
+      dispatch(setCredentials(result));
+      navigate("/", { replace: true });
+    } catch (error) {
+      toast.error(
+        error?.data?.message ||
+          "Не удалось войти. Проверьте данные и соединение.",
+      );
     }
   };
-
   useEffect(() => {
-    user && navigate("/dashboard");
+    if (user) navigate("/", { replace: true });
   }, [user, navigate]);
 
   return (
-    <div className='w-full min-h-screen flex items-center justify-center flex-col lg:flex-row bg-canvas'>
-      <div className='w-full md:w-auto flex gap-0 md:gap-40 flex-col md:flex-row items-center justify-center'>
-        <div className='h-full w-full lg:w-2/3 flex flex-col items-center justify-center'>
-          <div className='w-full md:max-w-lg 2xl:max-w-3xl flex flex-col items-center justify-center gap-5 md:gap-y-10 2xl:-mt-20'>
-            <span className='flex gap-1 py-1 px-3 rounded-full text-sm md:text-base border border-line text-content-secondary'>
-              Управляйте всеми своими задачами в одном месте!
+    <div className='flex min-h-dvh flex-col bg-canvas'>
+      <header className='flex h-20 items-center justify-between px-6 sm:px-10'>
+        <div className='flex items-center gap-2 text-sm font-medium'>
+          <FiCheckSquare className='text-brand' size={19} />
+          Task Manager
+        </div>
+        <ThemeToggle />
+      </header>
+      <div className='flex flex-1 items-center justify-center px-6 py-14'>
+        <form
+          onSubmit={handleSubmit(handleLogin)}
+          className='w-full max-w-[360px]'
+        >
+          <div className='mb-9'>
+            <span className='mb-6 flex h-12 w-12 items-center justify-center rounded-lg bg-brand-strong text-white'>
+              <FiCheckSquare size={25} />
             </span>
-            <p className='flex flex-col gap-0 md:gap-4 text-4xl md:text-6xl 2xl:text-7xl font-black text-center text-blue-700'>
-              <span>Облачный сервис</span>
-              <span>Менеджер задач</span>
+            <h1 className='text-3xl font-semibold text-content'>
+              Task Manager
+            </h1>
+            <p className='mt-3 text-sm text-content-muted'>
+              Вход в рабочее пространство
             </p>
-
-            <div className='cell'>
-              <div className='circle rotate-in-up-left'></div>
+          </div>
+          <div className='space-y-5'>
+            <Textbox
+              name='email'
+              type='email'
+              autoComplete='username'
+              label='Электронная почта'
+              placeholder='name@company.ru'
+              register={register("email", {
+                required: "Введите электронную почту",
+              })}
+              error={errors.email?.message}
+            />
+            <div className='relative'>
+              <Textbox
+                name='password'
+                type={showPassword ? "text" : "password"}
+                autoComplete='current-password'
+                label='Пароль'
+                className='pr-12'
+                register={register("password", { required: "Введите пароль" })}
+                error={errors.password?.message}
+              />
+              <button
+                type='button'
+                onClick={() => setShowPassword((value) => !value)}
+                className='ui-icon-button absolute right-1 top-6'
+                aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                title={showPassword ? "Скрыть пароль" : "Показать пароль"}
+              >
+                {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+              </button>
             </div>
           </div>
-        </div>
-
-        <div className='w-full md:w-1/3 p-4 md:p-1 flex flex-col justify-center items-center'>
-          <form
-            onSubmit={handleSubmit(handleLogin)}
-            className='form-container w-full md:w-[400px] flex flex-col gap-y-8 px-10 pt-14 pb-14 bg-surface rounded-lg shadow-lg'
+          <button
+            type='submit'
+            disabled={isLoading}
+            className='ui-button ui-button-primary mt-7 h-11 w-full'
           >
-            <div>
-              <p className='text-blue-600 text-3xl font-bold text-center'>
-                С возвращением!
-              </p>
-              <p className='text-center text-base text-content-secondary'>
-                Храните все свои учетные данные в безопасности!
-              </p>
-            </div>
-            <div className='flex flex-col gap-y-5'>
-              <Textbox
-                  placeholder='you@example.com'
-                  type='email'
-                  name='email'
-                  label='Адрес электронной почты'
-                  className='w-full rounded-full'
-                  register={register("email", {
-                    required: "Адрес электронной почты обязателен!",
-                  })}
-                  error={errors.email ? errors.email.message : ""}
-              />
-              <Textbox
-                  placeholder='пароль'
-                  type='password'
-                  name='password'
-                  label='Пароль'
-                  className='w-full rounded-full'
-                  register={register("password", {
-                    required: "Пароль обязателен!",
-                  })}
-                  error={errors.password ? errors.password?.message : ""}
-              />
-
-            </div>
             {isLoading ? (
-                <Loading />
+              <>
+                <FiLoader className='animate-spin' />
+                Вход…
+              </>
             ) : (
-                <Button
-                    type='submit'
-                    label='Войти'
-                    className='w-full h-10 bg-blue-700 text-white rounded-full'
-                />
+              <>
+                Войти
+                <FiArrowRight />
+              </>
             )}
-          </form>
-        </div>
+          </button>
+        </form>
       </div>
+      <footer className='px-6 py-7 text-center text-xs text-content-muted'>
+        Task Manager
+      </footer>
     </div>
   );
 };

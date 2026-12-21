@@ -28,7 +28,8 @@ import createAuditLog from "../utils/auditLog.js";
 import { publishToUsers } from "../utils/realtime.js";
 import { isLocalUpload, removeLocalUpload } from "../utils/uploads.js";
 
-import OpenAI from "openai";
+import { getOpenAIClient } from "../utils/openaiClient.js";
+import { assertTaskUnblocked } from "../utils/planning.js";
 
 const TASK_STAGES = ["todo", "in progress", "completed"];
 const TASK_PRIORITIES = ["high", "medium", "normal", "low"];
@@ -66,10 +67,7 @@ const normalizeEnum = (value, allowedValues, fallback) => {
   return allowedValues.includes(normalized) ? normalized : null;
 };
 
-const createOpenAIClient = () =>
-  process.env.OPENAI_API_KEY
-    ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    : null;
+const createOpenAIClient = () => getOpenAIClient();
 
 const normalizeLinks = (links) => {
   if (!links) return [];
@@ -781,6 +779,7 @@ const createTask = asyncHandler(async (req, res) => {
       team: teamIds,
       stage: taskStage,
       dueDate: parsedDueDate.date,
+      completedAt: taskStage === "completed" ? new Date() : undefined,
       estimateHours: estimateResult.hours,
       priority: taskPriority,
       assets: assetsResult.assets || [],
@@ -959,6 +958,10 @@ const updateTask = asyncHandler(async (req, res) => {
     // правка описания требовала бы прав на управление проектом.
     const projectChanged = (nextProjectId || "") !== (toId(task.project) || "");
 
+    if (projectChanged && task.project && await Project.exists({ _id: task.project, $or: [{ "plan.task": task._id }, { "plan.dependencies": task._id }] })) {
+      return sendValidationError(res, "Перед переносом удалите задачу из календарного плана проекта");
+    }
+
     if (nextProjectId && projectChanged) {
       const projectDoc = await Project.findById(nextProjectId);
 
@@ -1020,6 +1023,9 @@ const updateTask = asyncHandler(async (req, res) => {
 
     const newLinks = links !== undefined ? normalizeLinks(links) : task.links;
 
+    try { await assertTaskUnblocked(task, taskStage); }
+    catch (error) { return sendValidationError(res, error.message); }
+
     task.title = title !== undefined ? title.trim() : task.title;
     // Пустое значение очищает срок - раньше убрать дедлайн было нельзя.
     task.dueDate = hasDueDateInput ? parsedDueDate.date : task.dueDate;
@@ -1034,6 +1040,7 @@ const updateTask = asyncHandler(async (req, res) => {
     task.priority = taskPriority;
     const previousAssets = [...(task.assets || [])];
     task.assets = assetsResult.assets !== undefined ? assetsResult.assets : task.assets;
+    if (task.stage !== taskStage) task.completedAt = taskStage === "completed" ? new Date() : undefined;
     task.stage = taskStage;
     task.team = nextTeamIds;
     task.links = newLinks;
@@ -1103,6 +1110,8 @@ const updateTaskStage = asyncHandler(async (req, res) => {
     }
 
     const previousStage = task.stage;
+    await assertTaskUnblocked(task, taskStage);
+    if (previousStage !== taskStage) task.completedAt = taskStage === "completed" ? new Date() : undefined;
     task.stage = taskStage;
 
     await task.save();

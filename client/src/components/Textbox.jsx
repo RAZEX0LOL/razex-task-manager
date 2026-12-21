@@ -3,36 +3,39 @@ import clsx from "clsx";
 
 const Textbox = React.forwardRef(
   (
-    { type, placeholder, label, className, labelClass, register, name, error },
+    { type, placeholder, label, className, labelClass, register, name, error, autoComplete },
     ref
   ) => {
     return (
       <div className='w-full flex flex-col gap-1'>
         {label && (
-          <span
+          <label
             htmlFor={name}
-            className={clsx("text-content ", labelClass)}
+            className={clsx("text-sm font-medium text-content-secondary", labelClass)}
           >
             {label}
-          </span>
+          </label>
         )}
 
         <div>
           <input
+            id={name}
             type={type || "text"}
             name={name}
+            autoComplete={autoComplete}
             placeholder={placeholder}
             ref={ref}
             className={clsx(
-              "bg-transparent px-3 py-2.5 2xl:py-3 border border-line  placeholder:text-content-muted text-content  outline-none text-base focus:ring-2 ring-blue-300",
+              "ui-input",
               className
             )}
             {...register}
             aria-invalid={error ? "true" : "false"}
+            aria-describedby={error ? `${name}-error` : undefined}
           />
         </div>
         {error && (
-          <span className='text-xs text-[#f64949fe] mt-0.5'>{error}</span>
+          <span id={`${name}-error`} className='mt-0.5 text-xs font-medium text-rose-600 dark:text-rose-300'>{error}</span>
         )}
       </div>
     );

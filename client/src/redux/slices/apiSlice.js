@@ -65,6 +65,6 @@ const baseQuery = async (args, api, extraOptions) => {
 
 export const apiSlice = createApi({
   baseQuery,
-  tagTypes: ["Conversation", "Notification", "Project", "Task", "User"],
+  tagTypes: ["Conversation", "Notification", "Project", "Task", "User", "Meeting", "TeamAnalytics"],
   endpoints: () => ({}),
 });

@@ -1,4 +1,6 @@
 import React from "react";
+import moment from "moment/moment";
+import "moment/locale/ru";
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
@@ -11,6 +13,7 @@ import "./index.css";
 
 // До первого рендера, иначе видна вспышка светлой темы.
 applyTheme(getInitialTheme());
+moment.locale("ru");
 
 // Вкладка, открытая до выката новой версии, сама подхватит свежую сборку.
 listenForModuleLoadErrors();

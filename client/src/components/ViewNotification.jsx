@@ -7,8 +7,8 @@ const ViewNotification = ({ open, setOpen, el }) => {
   return (
     <>
       <ModalWrapper open={open} setOpen={setOpen}>
-        <div className='py-4 w-full flex flex-col gap-4 items-center justify-center'>
-          <Dialog.Title as='h3' className='font-semibold text-lg'>
+        <div className='flex w-full flex-col items-center justify-center gap-4 py-4'>
+          <Dialog.Title as='h3' className='text-lg font-semibold text-content'>
             {el?.task?.title}
           </Dialog.Title>
 
@@ -19,7 +19,7 @@ const ViewNotification = ({ open, setOpen, el }) => {
               <Link
                 to={`/task/${el.task._id}`}
                 onClick={() => setOpen(false)}
-                className='bg-blue-600 px-5 py-2 rounded text-sm font-semibold text-white'
+                className='ui-button ui-button-primary'
               >
                 Открыть задачу
               </Link>
@@ -27,7 +27,7 @@ const ViewNotification = ({ open, setOpen, el }) => {
 
             <Button
               type='button'
-              className='bg-surface px-8 text-sm font-semibold text-content sm:w-auto border border-line'
+              className='ui-button-secondary px-8 sm:w-auto'
               onClick={() => setOpen(false)}
               label='Ok'
             />

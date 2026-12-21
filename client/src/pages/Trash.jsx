@@ -8,11 +8,12 @@ import {
   MdOutlineRestore,
 } from "react-icons/md";
 import {toast} from "sonner";
-import {Button, ConfirmatioDialog, Loading, Title,} from "../components";
+import {Button, ConfirmatioDialog, EmptyState, Loading, Title,} from "../components";
 import {TaskColor} from "../components/tasks";
 import {useDeleteRestoreTastMutation, useGetAllTaskQuery,} from "../redux/slices/api/taskApiSlice";
 import {formatDate, PRIORITY_LABELS, PRIOTITYSTYELS, STAGE_LABELS, TASK_TYPE} from "../utils/index";
 import {useSearchParams} from "react-router-dom";
+import SearchField from "../components/SearchField";
 
 const ICONS = {
   high: <MdKeyboardDoubleArrowUp />,
@@ -105,20 +106,20 @@ const Trash = () => {
   };
 
   const TableHeader = () => (
-      <thead className='border-b border-line'>
-      <tr className='text-content text-left'>
-        <th className='py-2'>Название задачи</th>
-        <th className='py-2'>Приоритет</th>
-        <th className='py-2'>Этап</th>
-        <th className='py-2 line-clamp-1'>Дедлайн</th>
-        <th className='py-2 text-right'>Действия</th>
+      <thead className='border-b border-line bg-surface-muted'>
+      <tr className='text-left text-xs font-semibold uppercase tracking-normal text-content-muted'>
+        <th className='px-3 py-3'>Название задачи</th>
+        <th className='px-3 py-3'>Приоритет</th>
+        <th className='px-3 py-3'>Этап</th>
+        <th className='px-3 py-3 line-clamp-1'>Дедлайн</th>
+        <th className='px-3 py-3 text-right'>Действия</th>
       </tr>
       </thead>
   );
 
   const TableRow = ({ item }) => (
-      <tr className='border-b border-line text-content-secondary hover:bg-surface-muted'>
-        <td className='py-2'>
+      <tr className='border-b border-line text-content-secondary last:border-0 hover:bg-surface-muted/70'>
+        <td className='px-3 py-3'>
           <div className='flex items-center gap-2'>
             <TaskColor className={TASK_TYPE[item.stage]} />
             <p className='w-full line-clamp-2 text-base text-content'>
@@ -127,7 +128,7 @@ const Trash = () => {
           </div>
         </td>
 
-        <td className='py-2 capitalize'>
+        <td className='px-3 py-3 capitalize'>
           <div className={"flex gap-1 items-center"}>
           <span className={clsx("text-lg", PRIOTITYSTYELS[item?.priority])}>
             {ICONS[item?.priority]}
@@ -136,18 +137,24 @@ const Trash = () => {
           </div>
         </td>
 
-        <td className='py-2 text-center md:text-start'>
+        <td className='px-3 py-3 text-center md:text-start'>
           {STAGE_LABELS[item?.stage] || item?.stage}
         </td>
-        <td className='py-2 text-sm'>{formatDate(item?.date)}</td>
+        <td className='px-3 py-3 text-sm'>{item?.dueDate ? formatDate(item.dueDate) : "без срока"}</td>
 
-        <td className='py-2 flex gap-1 justify-end'>
+        <td className='flex justify-end gap-1 px-3 py-3'>
           <Button
-              icon={<MdOutlineRestore className='text-xl text-content-muted' />}
+              className='h-9 w-9 p-0 text-content-muted hover:bg-surface-muted hover:text-emerald-600'
+              icon={<MdOutlineRestore className='text-xl' />}
+              title='Восстановить задачу'
+              aria-label='Восстановить задачу'
               onClick={() => restoreClick(item._id)}
           />
           <Button
-              icon={<MdDelete className='text-xl text-red-600' />}
+              className='h-9 w-9 p-0 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'
+              icon={<MdDelete className='text-xl' />}
+              title='Удалить навсегда'
+              aria-label='Удалить навсегда'
               onClick={() => deleteClick(item._id)}
           />
         </td>
@@ -160,33 +167,36 @@ const Trash = () => {
       </div>
   ) : (
       <>
-        <div className='w-full md:px-1 px-0 mb-6'>
-          <div className='flex items-center justify-between mb-8'>
-            <Title title='Удалённые задачи' />
+        <div className='mb-6 flex w-full flex-col gap-6 px-0 md:px-1'>
+          <div className='flex flex-col justify-between gap-4 md:flex-row md:items-start'>
+            <div>
+              <Title title='Удалённые задачи' />
+            </div>
 
             {data?.tasks?.length > 0 && (
                 <div className='flex gap-2 md:gap-4 items-center'>
                   <Button
                       label='Восстановить всё'
                       icon={<MdOutlineRestore className='text-lg hidden md:flex' />}
-                      className='flex flex-row-reverse gap-1 items-center text-content text-sm md:text-base rounded-md 2xl:py-2.5'
+                      className='ui-button-secondary flex-row-reverse'
                       onClick={() => restoreAllClick()}
                   />
                   <Button
                       label='Удалить всё'
                       icon={<MdDelete className='text-lg hidden md:flex' />}
-                      className='flex flex-row-reverse gap-1 items-center text-red-600 text-sm md:text-base rounded-md 2xl:py-2.5'
+                      className='flex-row-reverse text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10'
                       onClick={() => deleteAllClick()}
                   />
                 </div>
             )}
           </div>
+          <SearchField placeholder='Найти удалённую задачу…' className='w-full sm:max-w-sm' />
           {data?.tasks?.length > 0 ? (
               <>
                 {/* Мобильный список: таблица из пяти колонок сюда не влезает. */}
                 <div className='flex flex-col gap-3 md:hidden'>
                   {data?.tasks?.map((item) => (
-                      <article className='rounded-md bg-surface p-4' key={item._id}>
+                      <article className='ui-card p-4' key={item._id}>
                         <div className='flex items-start gap-2'>
                           <TaskColor className={clsx("mt-1.5 shrink-0", TASK_TYPE[item.stage])} />
                           <p className='font-medium text-content'>{item?.title}</p>
@@ -200,11 +210,13 @@ const Trash = () => {
 
                         <div className='mt-3 flex justify-end gap-2 border-t border-line pt-3'>
                           <Button
-                              icon={<MdOutlineRestore className='text-xl text-content-secondary' />}
+                              className='h-9 w-9 p-0 text-content-secondary hover:bg-surface-muted hover:text-emerald-600'
+                              icon={<MdOutlineRestore className='text-xl' />}
                               onClick={() => restoreClick(item._id)}
                           />
                           <Button
-                              icon={<MdDelete className='text-xl text-red-600' />}
+                              className='h-9 w-9 p-0 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'
+                              icon={<MdDelete className='text-xl' />}
                               onClick={() => deleteClick(item._id)}
                           />
                         </div>
@@ -212,9 +224,9 @@ const Trash = () => {
                   ))}
                 </div>
 
-                <div className='hidden bg-surface px-2 md:block md:px-6 py-4 shadow-md rounded'>
+                <div className='ui-card hidden overflow-hidden md:block'>
                   <div className='overflow-x-auto'>
-                    <table className='w-full mb-5'>
+                    <table className='w-full min-w-[760px]'>
                       <TableHeader />
                       <tbody>
                       {data?.tasks?.map((tk) => (
@@ -226,9 +238,7 @@ const Trash = () => {
                 </div>
               </>
           ) : (
-              <div className='w-full flex justify-center py-10'>
-                <p className='text-lg text-content'>Нет удалённых задач</p>
-              </div>
+              <EmptyState title='Нет удалённых задач' description='Корзина пуста. Удаленные задачи будут отображаться здесь.' />
           )}
         </div>
         <ConfirmatioDialog

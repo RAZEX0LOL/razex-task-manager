@@ -1,266 +1,443 @@
 import clsx from "clsx";
-import {useState} from "react";
-import {FiArchive, FiEdit2, FiFileText, FiFolder, FiRefreshCcw} from "react-icons/fi";
-import {IoMdAdd} from "react-icons/io";
-import {useSelector} from "react-redux";
-import {Link} from "react-router-dom";
-import {toast} from "sonner";
-import {AddProject, Button, EmptyState, Loading, Title} from "../components";
+import { useState } from "react";
+import {
+  FiArchive,
+  FiArrowUpRight,
+  FiEdit2,
+  FiFileText,
+  FiFolder,
+  FiGrid,
+  FiList,
+  FiPlus,
+  FiRefreshCcw,
+} from "react-icons/fi";
+import { useSelector } from "react-redux";
+import { Link, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+import { AddProject, EmptyState, Loading, Title } from "../components";
+import SearchField from "../components/SearchField";
 import {
   useArchiveProjectMutation,
   useGetProjectsQuery,
 } from "../redux/slices/api/projectApiSlice";
-import {canManageWork} from "../utils";
+import { canManageWork, formatDate, getInitials } from "../utils";
 
 const STATUS_LABELS = {
   planning: "Планирование",
   active: "Активен",
   "on hold": "Пауза",
-  completed: "Завершен",
+  completed: "Завершён",
   archived: "Архив",
 };
-
 const STATUS_STYLES = {
-  planning: "bg-blue-100 text-blue-700",
-  active: "bg-emerald-100 text-emerald-700",
-  "on hold": "bg-amber-100 text-amber-700",
-  completed: "bg-violet-100 text-violet-700",
-  archived: "bg-gray-200 text-content-secondary",
+  planning: "bg-surface-raised text-content-secondary",
+  active:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+  "on hold":
+    "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  completed: "bg-cyan-50 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300",
+  archived: "bg-surface-raised text-content-muted",
 };
-
 const formatBudget = (value) =>
   new Intl.NumberFormat("ru-RU", {
     style: "currency",
     currency: "RUB",
     maximumFractionDigits: 0,
   }).format(value || 0);
+const Status = ({ project }) => (
+  <span className={clsx("ui-badge", STATUS_STYLES[project.status])}>
+    <span className='h-1.5 w-1.5 rounded-full bg-current' />
+    {STATUS_LABELS[project.status]}
+  </span>
+);
+const Progress = ({ project }) => {
+  const percent = Math.min(
+    100,
+    Math.max(0, Number(project.metrics?.completionPercent) || 0),
+  );
+  return (
+    <div className='flex items-center gap-3'>
+      <div
+        className='h-1.5 min-w-12 flex-1 overflow-hidden rounded-full bg-surface-raised'
+        role='progressbar'
+        aria-label='Выполнение проекта'
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <div
+          className='h-full rounded-full bg-emerald-500'
+          style={{ width: percent + "%" }}
+        />
+      </div>
+      <span className='w-9 text-right text-xs tabular-nums text-content-secondary'>
+        {percent}%
+      </span>
+    </div>
+  );
+};
+const ProjectActions = ({ project, canManage, busy, onEdit, onArchive }) => (
+  <div className='flex shrink-0 items-center justify-end gap-1'>
+    <Link
+      to={"/projects/" + project._id + "/report"}
+      className='ui-icon-button'
+      title='Отчёт проекта'
+      aria-label='Отчёт проекта'
+    >
+      <FiFileText size={16} />
+    </Link>
+    {canManage && (
+      <>
+        <button
+          type='button'
+          onClick={() => onEdit(project)}
+          className='ui-icon-button'
+          title='Редактировать проект'
+          aria-label='Редактировать проект'
+        >
+          <FiEdit2 size={15} />
+        </button>
+        <button
+          type='button'
+          disabled={busy}
+          onClick={() => onArchive(project)}
+          className='ui-icon-button disabled:opacity-50'
+          title={project.isArchived ? "Восстановить проект" : "В архив"}
+          aria-label={project.isArchived ? "Восстановить проект" : "В архив"}
+        >
+          {project.isArchived ? (
+            <FiRefreshCcw size={15} />
+          ) : (
+            <FiArchive size={15} />
+          )}
+        </button>
+      </>
+    )}
+  </div>
+);
 
 const Projects = () => {
   const { user } = useSelector((state) => state.auth);
+  const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [includeArchived, setIncludeArchived] = useState(false);
-  const { data, isLoading } = useGetProjectsQuery({ includeArchived });
+  const includeArchived = params.get("archived") === "true";
+  const grid = params.get("view") === "grid";
+  const status = params.get("status") || "";
+  const search = (params.get("search") || "").toLocaleLowerCase("ru");
+  const sort = params.get("sort") || "updated";
+  const { data, error, isLoading, refetch } = useGetProjectsQuery({
+    includeArchived,
+  });
   const [archiveProject, { isLoading: isArchiving }] =
     useArchiveProjectMutation();
   const canManage = canManageWork(user);
-
+  const update = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  };
   const editProject = (project) => {
     setSelected(project);
     setOpen(true);
   };
-
   const createProject = () => {
     setSelected(null);
     setOpen(true);
   };
-
   const toggleArchive = async (project) => {
     try {
-      const res = await archiveProject({
+      const result = await archiveProject({
         id: project._id,
         isArchived: !project.isArchived,
       }).unwrap();
-      toast.success(res?.message);
-    } catch (err) {
-      console.log(err);
-      toast.error(err?.data?.message || "Не удалось изменить статус проекта");
+      toast.success(result?.message);
+    } catch (error) {
+      toast.error(error?.data?.message || "Не удалось изменить статус проекта");
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className='py-10'>
-        <Loading />
-      </div>
+  const all = data?.projects || [];
+  const projects = all
+    .filter(
+      (project) =>
+        (!status || project.status === status) &&
+        (!search ||
+          [project.name, project.code, project.description]
+            .join(" ")
+            .toLocaleLowerCase("ru")
+            .includes(search)),
+    )
+    .sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name, "ru")
+        : sort === "progress"
+          ? (b.metrics?.completionPercent || 0) -
+            (a.metrics?.completionPercent || 0)
+          : new Date(b.updatedAt) - new Date(a.updatedAt),
     );
-  }
+  if (isLoading) return <Loading />;
+  if (error)
+    return (
+      <EmptyState
+        title='Не удалось загрузить проекты'
+        action={{ label: "Повторить", onClick: refetch }}
+      />
+    );
+  const actionProps = {
+    canManage,
+    busy: isArchiving,
+    onEdit: editProject,
+    onArchive: toggleArchive,
+  };
 
   return (
-    <div className='w-full'>
-      <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8'>
-        <Title title='Проекты' />
-
-        <div className='flex flex-wrap items-center gap-3'>
-          <label className='flex items-center gap-2 text-sm text-content'>
+    <div className='space-y-6'>
+      <div className='flex flex-wrap items-center justify-between gap-4'>
+        <div className='flex items-center gap-3'>
+          <Title title='Проекты' />
+          <span className='ui-badge bg-surface-raised text-content-muted'>
+            {all.length}
+          </span>
+        </div>
+        {canManage && (
+          <button
+            type='button'
+            onClick={createProject}
+            className='ui-button ui-button-primary'
+          >
+            <FiPlus />
+            Новый проект
+          </button>
+        )}
+      </div>
+      <div className='ui-toolbar'>
+        <SearchField
+          placeholder='Найти проект…'
+          className='w-full sm:max-w-xs'
+        />
+        <div className='flex min-w-0 flex-wrap items-center gap-3'>
+          <select
+            aria-label='Статус проекта'
+            className='ui-select w-auto max-w-full'
+            value={status}
+            onChange={(event) => update("status", event.target.value)}
+          >
+            <option value=''>Все статусы</option>
+            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label='Сортировка проектов'
+            className='ui-select w-auto max-w-full'
+            value={sort}
+            onChange={(event) => update("sort", event.target.value)}
+          >
+            <option value='updated'>По обновлению</option>
+            <option value='name'>По названию</option>
+            <option value='progress'>По прогрессу</option>
+          </select>
+          <label className='flex items-center gap-2 text-xs text-content-secondary'>
             <input
               type='checkbox'
+              className='h-4 w-4'
               checked={includeArchived}
-              onChange={(e) => setIncludeArchived(e.target.checked)}
-              className='w-4 h-4'
+              onChange={(event) =>
+                update("archived", event.target.checked ? "true" : "")
+              }
             />
-            Архивные
+            С архивом
           </label>
-
-          {canManage && (
-            <Button
-              label='Создать проект'
-              icon={<IoMdAdd className='text-lg' />}
-              className='flex flex-row-reverse gap-1 items-center bg-blue-600 text-white rounded-md py-2 2xl:py-2.5'
-              onClick={createProject}
-            />
-          )}
+          <div className='ui-segment' role='group' aria-label='Вид проектов'>
+            <button
+              type='button'
+              className='ui-segment-button px-2'
+              aria-pressed={!grid}
+              onClick={() => update("view", "")}
+              aria-label='Список проектов'
+              title='Список'
+            >
+              <FiList />
+            </button>
+            <button
+              type='button'
+              className='ui-segment-button px-2'
+              aria-pressed={grid}
+              onClick={() => update("view", "grid")}
+              aria-label='Карточки проектов'
+              title='Карточки'
+            >
+              <FiGrid />
+            </button>
+          </div>
         </div>
       </div>
-
-      <div className='grid grid-cols-1 xl:grid-cols-2 gap-5'>
-        {data?.projects?.map((project) => (
-          <ProjectCard
-            key={project._id}
-            project={project}
-            canManage={canManage}
-            isArchiving={isArchiving}
-            onArchive={toggleArchive}
-            onEdit={editProject}
-          />
-        ))}
-      </div>
-
-      {!data?.projects?.length && (
+      {projects.length > 0 ? (
+        <>
+          {!grid && (
+            <div className='ui-table-shell hidden xl:block'>
+              <table className='w-full text-left text-sm'>
+                <thead className='bg-surface-muted text-xs font-medium text-content-muted'>
+                  <tr>
+                    {[
+                      "Проект",
+                      "Статус",
+                      "Прогресс",
+                      "Команда",
+                      "Срок",
+                      "",
+                    ].map((label) => (
+                      <th key={label} className='px-3 py-3 font-medium'>
+                        {label || <span className='sr-only'>Действия</span>}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className='divide-y divide-line'>
+                  {projects.map((project) => (
+                    <tr key={project._id} className='hover:bg-surface-muted/60'>
+                      <td className='max-w-sm px-3 py-5'>
+                        <Link
+                          to={"/projects/" + project._id}
+                          className='flex items-center gap-3 hover:text-brand'
+                        >
+                          <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-brand'>
+                            <FiFolder size={18} />
+                          </span>
+                          <span className='min-w-0'>
+                            <span className='block text-sm font-medium'>
+                              {project.name}
+                            </span>
+                            <span className='mt-1 block text-xs text-content-muted'>
+                              {project.code || "Без кода"}
+                            </span>
+                          </span>
+                        </Link>
+                      </td>
+                      <td className='px-3 py-5'>
+                        <Status project={project} />
+                      </td>
+                      <td className='min-w-32 px-3 py-5'>
+                        <Progress project={project} />
+                        <Link
+                          to={"/tasks?project=" + project._id}
+                          className='mt-2 block text-xs text-content-muted hover:text-brand'
+                        >
+                          Задач: {project.metrics?.totalTasks || 0}
+                        </Link>
+                      </td>
+                      <td className='px-3 py-5'>
+                        <div className='flex items-center -space-x-1'>
+                          {(project.members || [])
+                            .slice(0, 3)
+                            .map((member, index) => (
+                              <span
+                                key={member._id || index}
+                                title={member.name}
+                                className='flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-surface-raised text-[10px]'
+                              >
+                                {getInitials(member.name) || "•"}
+                              </span>
+                            ))}
+                          <span className='!ml-2 text-xs text-content-muted'>
+                            {project.members?.length || 0}
+                          </span>
+                        </div>
+                      </td>
+                      <td className='whitespace-nowrap px-3 py-5 text-xs text-content-secondary'>
+                        {project.endDate
+                          ? formatDate(project.endDate)
+                          : "Без срока"}
+                      </td>
+                      <td className='px-2 py-5'>
+                        <ProjectActions project={project} {...actionProps} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div
+            className={clsx(
+              "grid grid-cols-1 gap-4 md:grid-cols-2",
+              grid ? "2xl:grid-cols-3" : "xl:hidden",
+            )}
+          >
+            {projects.map((project) => (
+              <article
+                key={project._id}
+                className='ui-card flex min-w-0 flex-col p-5'
+              >
+                <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
+                  <span className='flex items-center gap-2 text-xs text-content-muted'>
+                    <FiFolder className='text-brand' />
+                    {project.code || "Без кода"}
+                  </span>
+                  <Status project={project} />
+                </div>
+                <Link
+                  to={"/projects/" + project._id}
+                  className='text-base font-semibold leading-6 hover:text-brand'
+                >
+                  {project.name}
+                </Link>
+                <p className='mb-5 mt-2 line-clamp-2 text-sm leading-6 text-content-muted'>
+                  {project.description || "Описание не указано"}
+                </p>
+                <div className='mt-auto'>
+                  <Progress project={project} />
+                </div>
+                <div className='mt-4 flex flex-wrap justify-between gap-2 text-xs text-content-secondary'>
+                  <Link
+                    to={"/tasks?project=" + project._id}
+                    className='hover:text-brand'
+                  >
+                    Задач: {project.metrics?.totalTasks || 0} ·{" "}
+                    {project.members?.length || 0} участников
+                  </Link>
+                  <span>{formatBudget(project.budget)}</span>
+                </div>
+                <div className='mt-4 flex items-center justify-between gap-2 border-t border-line pt-3'>
+                  <Link
+                    to={"/projects/" + project._id}
+                    className='inline-flex items-center gap-2 text-xs font-medium text-brand'
+                  >
+                    Открыть проект
+                    <FiArrowUpRight />
+                  </Link>
+                  <ProjectActions project={project} {...actionProps} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
         <EmptyState
-          action={canManage ? { label: "Создать проект", onClick: createProject } : null}
-          description={
-            canManage
-              ? "Проект объединяет задачи, команду и клиента. С него удобно начать: дальше можно добавлять задачи и этапы."
-              : "Вас пока не добавили ни в один проект. Обратитесь к руководителю."
-          }
-          hint={canManage ? "Дальше: добавьте участников и создайте первые задачи." : null}
           icon={<FiFolder />}
-          title='Проектов пока нет'
+          title={search || status ? "Проекты не найдены" : "Проектов пока нет"}
+          action={
+            search || status
+              ? { label: "Сбросить фильтры", onClick: () => setParams({}) }
+              : canManage
+                ? { label: "Создать проект", onClick: createProject }
+                : null
+          }
         />
       )}
-
-      <AddProject
-        open={open}
-        setOpen={setOpen}
-        project={selected}
-        key={selected?._id || "new-project"}
-      />
+      {open && (
+        <AddProject
+          open={open}
+          setOpen={setOpen}
+          project={selected}
+          key={selected?._id || "new-project"}
+        />
+      )}
     </div>
   );
 };
-
-const ProjectCard = ({
-  project,
-  canManage,
-  isArchiving,
-  onArchive,
-  onEdit,
-}) => {
-  const metrics = project.metrics || {};
-  const stages = metrics.stages || {};
-
-  return (
-    <div className='bg-surface rounded-md shadow-md p-5 flex flex-col gap-5'>
-      <div className='flex items-start justify-between gap-4'>
-        <div className='min-w-0'>
-          <div className='flex items-center gap-2 text-content-secondary text-sm'>
-            <FiFolder />
-            <span>{project.code || "Без кода"}</span>
-          </div>
-          <h3 className='mt-1 text-xl font-semibold text-content line-clamp-2'>
-            {project.name}
-          </h3>
-        </div>
-
-        <span
-          className={clsx(
-            "shrink-0 px-3 py-1 rounded-full text-xs font-semibold",
-            STATUS_STYLES[project.status]
-          )}
-        >
-          {STATUS_LABELS[project.status] || project.status}
-        </span>
-      </div>
-
-      <p className='text-sm text-content-secondary line-clamp-3 min-h-10'>
-        {project.description || "Описание не указано"}
-      </p>
-
-      <div className='grid grid-cols-2 md:grid-cols-4 gap-3'>
-        <Metric label='Задач' value={metrics.totalTasks || 0} />
-        <Metric label='To do' value={stages.todo || 0} />
-        <Metric label='В работе' value={stages["in progress"] || 0} />
-        <Metric label='Готово' value={stages.completed || 0} />
-      </div>
-
-      <div>
-        <div className='flex justify-between text-sm text-content-secondary mb-2'>
-          <span>Прогресс</span>
-          <span>{metrics.completionPercent || 0}%</span>
-        </div>
-        <div className='w-full h-2 bg-surface-raised rounded-full overflow-hidden'>
-          <div
-            className='h-full bg-emerald-500'
-            style={{ width: `${metrics.completionPercent || 0}%` }}
-          />
-        </div>
-      </div>
-
-      <div className='flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line'>
-        <div className='text-sm text-content-secondary'>
-          <span className='text-content font-semibold'>
-            {formatBudget(project.budget)}
-          </span>
-          <span className='mx-2'>·</span>
-          <span>{project.members?.length || 0} участников</span>
-        </div>
-
-        <div className='flex flex-wrap items-center gap-2'>
-          <Link
-            to={`/projects/${project._id}`}
-            className='px-3 py-2 rounded-md bg-blue-600 text-sm font-semibold text-white hover:bg-blue-500'
-          >
-            Открыть
-          </Link>
-
-          <Link
-            to={`/projects/${project._id}/report`}
-            className='p-2 text-content-secondary hover:text-emerald-400'
-            title='Отчет'
-          >
-            <FiFileText />
-          </Link>
-
-          <Link
-            to={`/tasks?project=${project._id}`}
-            className='px-3 py-2 text-sm text-blue-400 hover:text-blue-300'
-          >
-            Задачи
-          </Link>
-
-          {canManage && (
-            <>
-              <button
-                type='button'
-                onClick={() => onEdit(project)}
-                className='p-2 text-content-secondary hover:text-blue-400'
-                title='Редактировать'
-              >
-                <FiEdit2 />
-              </button>
-              <button
-                type='button'
-                disabled={isArchiving}
-                onClick={() => onArchive(project)}
-                className='p-2 text-content-secondary hover:text-amber-400 disabled:opacity-60'
-                title={project.isArchived ? "Восстановить" : "В архив"}
-              >
-                {project.isArchived ? <FiRefreshCcw /> : <FiArchive />}
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const Metric = ({ label, value }) => (
-  <div className='bg-surface-muted rounded p-3'>
-    <p className='text-xs text-content-secondary'>{label}</p>
-    <p className='text-lg font-semibold text-content'>{value}</p>
-  </div>
-);
 
 export default Projects;

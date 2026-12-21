@@ -45,22 +45,22 @@ export default function UserList({
   }, [autoSelectFirst, isLoading, data, team]);
 
   return (
-    <div className=''>
-      <p className='text-content'>{label}</p>
+    <div>
+      <p className='text-sm font-medium text-content-secondary'>{label}</p>
       <Listbox
         value={selectedUsers}
         onChange={(el) => handleChange(el)}
         multiple
       >
         <div className='relative mt-1'>
-          <Listbox.Button className='relative w-full cursor-default rounded bg-surface pl-3 pr-10 text-left px-3 py-2.5 2xl:py-3 border border-line sm:text-sm'>
+          <Listbox.Button className='ui-select relative cursor-default pr-10 text-left'>
             <span className='block truncate'>
               {selectedUsers?.map((user) => user.name).join(", ")}
             </span>
 
             <span className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2'>
               <BsChevronExpand
-                className='h-5 w-5 text-content'
+                className='h-5 w-5 text-content-muted'
                 aria-hidden='true'
               />
             </span>
@@ -71,13 +71,13 @@ export default function UserList({
             leaveFrom='opacity-100'
             leaveTo='opacity-0'
           >
-            <Listbox.Options className='z-50 absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-surface py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-none sm:text-sm'>
+            <Listbox.Options className='absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-line bg-surface py-1 text-base shadow-2xl focus:outline-none sm:text-sm'>
               {data?.map((user, userIdx) => (
                 <Listbox.Option
                   key={userIdx}
                   className={({ active }) =>
                     `relative cursor-default select-none py-2 pl-10 pr-4 ${
-                      active ? "bg-amber-100 text-amber-900" : "text-content"
+                      active ? "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-200" : "text-content"
                     }`
                   }
                   value={user}
@@ -91,7 +91,7 @@ export default function UserList({
                       >
                         <div
                           className={
-                            "w-6 h-6 rounded-full text-white flex items-center justify-center bg-violet-600"
+                            "w-6 h-6 rounded-full text-white flex items-center justify-center bg-teal-600"
                           }
                         >
                           <span className='text-center text-[10px]'>
@@ -101,7 +101,7 @@ export default function UserList({
                         <span>{user.name}</span>
                       </div>
                       {selected ? (
-                        <span className='absolute inset-y-0 left-0 flex items-center pl-3 text-amber-600'>
+                        <span className='absolute inset-y-0 left-0 flex items-center pl-3 text-teal-600'>
                           <MdCheck className='h-5 w-5' aria-hidden='true' />
                         </span>
                       ) : null}

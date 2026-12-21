@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { AIText } from "../components/AIResponse";
 import {useEffect, useMemo, useState} from "react";
 import {
   FiAlertTriangle,
@@ -11,7 +12,7 @@ import {
 } from "react-icons/fi";
 import {IoMdAdd} from "react-icons/io";
 import {useSelector} from "react-redux";
-import {useSearchParams} from "react-router-dom";
+import {Link, useSearchParams} from "react-router-dom";
 import {toast} from "sonner";
 import {
   AddUser,
@@ -31,7 +32,9 @@ import {
   useGetUserTaskStatusQuery,
   useUserActionMutation,
 } from "../redux/slices/api/userApiSlice";
-import {canManageUsers, countTasksByStage, formatDate, getInitials} from "../utils/index";
+import {canManageUsers, countTasksByStage, formatDate, getInitials, PRIORITY_LABELS, STAGE_LABELS} from "../utils/index";
+import {SYSTEM_ROLE_LABELS} from "../utils/roles";
+import SearchField from "../components/SearchField";
 
 const formatSkills = (skills = []) =>
   skills
@@ -61,10 +64,10 @@ const getWorkload = (user) => {
 };
 
 const Metric = ({ icon, label, value }) => (
-  <div className='rounded-md bg-surface-muted p-4'>
+  <div className='ui-stat'>
     <div className='flex items-center justify-between gap-3'>
       <p className='text-xs text-content-secondary'>{label}</p>
-      <span className='text-blue-300'>{icon}</span>
+      <span className='text-teal-600 dark:text-teal-300'>{icon}</span>
     </div>
     <p className='mt-2 text-2xl font-semibold text-content'>{value}</p>
   </div>
@@ -77,14 +80,14 @@ const AnalysisList = ({ items = [], tone = "default" }) => (
         className={clsx(
           "rounded-md px-3 py-2 text-sm",
           tone === "risk"
-            ? "bg-rose-950/30 text-rose-100"
+            ? "bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-100"
             : tone === "strength"
-              ? "bg-emerald-950/30 text-emerald-100"
+              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-100"
               : "bg-surface-muted text-content"
         )}
         key={item}
       >
-        {item}
+        <AIText>{item}</AIText>
       </div>
     ))}
   </div>
@@ -129,7 +132,7 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
         <div className='flex flex-col gap-5'>
           <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
             <div className='flex items-center gap-4'>
-              <div className='flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-xl font-semibold text-white'>
+              <div className='flex h-16 w-16 items-center justify-center rounded-lg bg-teal-600 text-xl font-semibold text-white'>
                 {getInitials(user.name)}
               </div>
               <div>
@@ -143,14 +146,14 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
                     <FiBriefcase />
                     {user.title}
                   </span>
-                  <span className='rounded-full bg-blue-600/20 px-2 py-1 text-blue-200'>
-                    {user.systemRole}
+                  <span className='rounded-md bg-teal-50 px-2 py-1 text-teal-700 dark:bg-teal-500/10 dark:text-teal-200'>
+                    {SYSTEM_ROLE_LABELS[user.systemRole] || user.systemRole}
                   </span>
                 </div>
               </div>
             </div>
             <button
-              className='rounded-md bg-surface-raised px-4 py-2 text-sm font-semibold text-content hover:bg-surface-raised md:w-fit'
+            className='ui-button ui-button-secondary md:w-fit'
               onClick={onClose}
               type='button'
             >
@@ -167,19 +170,16 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
           </div>
 
           {canAnalyze && (
-            <section className='rounded-md border border-violet-800 bg-violet-950/20 p-4'>
+            <section className='border-y border-line py-4'>
               <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
                 <div className='flex items-center gap-2 text-content'>
                   <FiCpu />
                   <div>
                     <p className='font-semibold'>AI-анализ сотрудника</p>
-                    <p className='text-sm text-content-secondary'>
-                      Оценка нагрузки, рисков, сильных сторон и зон развития.
-                    </p>
                   </div>
                 </div>
                 <button
-                  className='rounded-md bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-60'
+                  className='ui-button ui-button-secondary disabled:opacity-60'
                   disabled={isAnalyzing}
                   onClick={runAnalysis}
                   type='button'
@@ -190,36 +190,36 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
 
               {analysis && (
                 <div className='mt-4 flex flex-col gap-4'>
-                  <p className='rounded-md bg-surface p-3 text-sm leading-6 text-content'>
+                  <AIText className='rounded-md bg-surface p-3 text-content'>
                     {analysis.summary}
-                  </p>
+                  </AIText>
                   <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
                     <div>
-                      <p className='mb-2 text-sm font-semibold text-emerald-200'>
+                      <p className='mb-2 text-sm font-semibold text-emerald-700 dark:text-emerald-200'>
                         Сильные стороны
                       </p>
                       <AnalysisList items={analysis.strengths || []} tone='strength' />
                     </div>
                     <div>
-                      <p className='mb-2 text-sm font-semibold text-rose-200'>
+                      <p className='mb-2 text-sm font-semibold text-rose-700 dark:text-rose-200'>
                         Риски
                       </p>
                       <AnalysisList items={analysis.risks || []} tone='risk' />
                     </div>
                     <div>
-                      <p className='mb-2 text-sm font-semibold text-blue-200'>
+                      <p className='mb-2 text-sm font-semibold text-teal-700 dark:text-teal-200'>
                         Рекомендации
                       </p>
                       <AnalysisList items={analysis.recommendations || []} />
                     </div>
                     <div>
-                      <p className='mb-2 text-sm font-semibold text-violet-200'>
+                      <p className='mb-2 text-sm font-semibold text-teal-700 dark:text-teal-200'>
                         Фокус развития
                       </p>
                       <div className='flex flex-wrap gap-2'>
                         {(analysis.focusAreas || []).map((item) => (
                           <span
-                            className='rounded-full bg-violet-600/20 px-3 py-1 text-xs text-violet-100'
+                            className='rounded-md bg-teal-100 px-3 py-1 text-xs text-teal-700 dark:bg-teal-500/20 dark:text-teal-100'
                             key={item}
                           >
                             {item}
@@ -234,13 +234,13 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
           )}
 
           <div className='grid grid-cols-1 gap-4 lg:grid-cols-[0.8fr_1.2fr]'>
-            <section className='rounded-md border border-line p-4'>
+            <section className='py-2'>
               <p className='text-sm font-semibold text-content'>Компетенции</p>
               <div className='mt-3 flex flex-wrap gap-2'>
                 {skills.length ? (
                   skills.map((skill) => (
                     <span
-                      className='rounded-full bg-blue-600/15 px-3 py-1 text-xs text-blue-200'
+                      className='rounded-md bg-teal-50 px-3 py-1 text-xs text-teal-700 dark:bg-teal-500/10 dark:text-teal-200'
                       key={skill}
                     >
                       {skill}
@@ -261,7 +261,7 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
               </div>
             </section>
 
-            <section className='rounded-md border border-line p-4'>
+            <section className='py-2'>
               <div className='mb-3 flex items-center justify-between'>
                 <p className='text-sm font-semibold text-content'>Задачи сотрудника</p>
                 <span className='text-xs text-content-muted'>{tasks.length} всего</span>
@@ -271,13 +271,13 @@ const TeamMemberProfile = ({ canAnalyze, id, onClose }) => {
                   tasks.map((task) => (
                     <div className='rounded-md bg-surface-muted p-3' key={task._id}>
                       <div className='flex flex-col gap-2 md:flex-row md:items-center md:justify-between'>
-                        <p className='font-medium text-content'>{task.title}</p>
+                        <Link className='font-medium text-content hover:text-brand hover:underline' to={`/task/${task._id}`} onClick={onClose}>{task.title}</Link>
                         <span className='rounded-full bg-surface px-2 py-1 text-xs text-content-secondary'>
-                          {task.priority}
+                          {PRIORITY_LABELS[task.priority] || task.priority}
                         </span>
                       </div>
                       <p className='mt-1 text-xs text-content-muted'>
-                        {task.stage} · {task.dueDate ? formatDate(task.dueDate) : "без срока"}
+                        {STAGE_LABELS[task.stage] || task.stage} · {task.dueDate ? formatDate(task.dueDate) : "без срока"}
                       </p>
                     </div>
                   ))
@@ -407,14 +407,15 @@ const Users = () => {
     const skills = formatSkills(user.skills);
 
     return (
-      <button
-        className='rounded-md border border-line bg-surface p-4 text-left shadow hover:border-blue-700 hover:bg-surface-raised/80'
-        onClick={() => setProfileId(user._id)}
-        type='button'
-      >
-        <div className='flex items-start justify-between gap-3'>
+      <article className='ui-card ui-card-hover p-4 text-left'>
+        <button
+          className='flex w-full items-start justify-between gap-3 text-left'
+          onClick={() => setProfileId(user._id)}
+          aria-label={`Открыть профиль: ${user.name}`}
+          type='button'
+        >
           <div className='flex min-w-0 items-center gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-700 text-sm font-semibold text-white'>
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-600 text-sm font-semibold text-white'>
               {getInitials(user.name)}
             </div>
             <div className='min-w-0'>
@@ -424,15 +425,15 @@ const Users = () => {
           </div>
           <span
             className={clsx(
-              "rounded-full px-2 py-1 text-xs",
+              "rounded-md px-2 py-1 text-xs font-semibold",
               user.isActive
-                ? "bg-emerald-600/20 text-emerald-200"
-                : "bg-amber-600/20 text-amber-200"
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200"
+                : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-200"
             )}
           >
             {user.isActive ? "Активен" : "Не активен"}
           </span>
-        </div>
+        </button>
 
         <div className='mt-4 grid grid-cols-3 gap-2 text-xs text-content-secondary'>
           <span className='rounded-md bg-surface-muted px-2 py-2'>
@@ -445,7 +446,7 @@ const Users = () => {
             className={clsx(
               "rounded-md px-2 py-2",
               workload.utilization >= 100
-                ? "bg-rose-950/50 text-rose-200"
+                ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-200"
                 : "bg-surface-muted"
             )}
           >
@@ -456,7 +457,7 @@ const Users = () => {
         <div className='mt-3 flex flex-wrap gap-2'>
           {skills.slice(0, 4).map((skill) => (
             <span
-              className='rounded-full bg-blue-600/15 px-2 py-1 text-xs text-blue-200'
+              className='rounded-md bg-teal-50 px-2 py-1 text-xs text-teal-700 dark:bg-teal-500/10 dark:text-teal-200'
               key={skill}
             >
               {skill}
@@ -469,25 +470,25 @@ const Users = () => {
 
         <div className='mt-4 flex flex-wrap gap-3 text-sm'>
           <span className='text-content-muted'>{user.email}</span>
-          <span className='text-content-muted'>{user.systemRole || "employee"}</span>
+          <span className='text-content-muted'>{SYSTEM_ROLE_LABELS[user.systemRole || "employee"] || user.systemRole}</span>
         </div>
 
         {canAdmin && (
-          <div className='mt-4 flex justify-end gap-3 border-t border-line pt-3'>
+          <div className='mt-4 flex flex-wrap justify-end gap-3 border-t border-line pt-3'>
             <Button
-              className='text-blue-500 hover:text-blue-400 sm:px-0'
+              className='ui-button-ghost px-2 py-1 text-teal-600 dark:text-teal-300 sm:px-2'
               label='Редактировать'
               onClick={(event) => editClick(event, user)}
               type='button'
             />
             <Button
-              className='text-amber-500 hover:text-amber-400 sm:px-0'
+              className='px-2 py-1 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10 sm:px-2'
               label={user.isActive ? "Отключить" : "Активировать"}
               onClick={(event) => userStatusClick(event, user)}
               type='button'
             />
             <Button
-              className='text-red-500 hover:text-red-400 sm:px-0'
+              className='px-2 py-1 text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10 sm:px-2'
               label='Удалить'
               onClick={(event) => {
                 event.stopPropagation();
@@ -497,23 +498,23 @@ const Users = () => {
             />
           </div>
         )}
-      </button>
+      </article>
     );
   };
 
   // На телефоне таблица нагрузки не помещается — там та же информация
   // отдаётся карточками профилей, поэтому таблицу просто скрываем.
   const WorkloadTable = () => (
-    <div className='hidden overflow-x-auto rounded-md bg-surface px-2 py-4 shadow md:block md:px-4'>
+    <div className='ui-table-shell hidden md:block'>
       <table className='w-full min-w-[760px]'>
-        <thead className='border-b border-line'>
-          <tr className='text-left text-content-secondary'>
-            <th className='py-2'>Сотрудник</th>
-            <th className='py-2'>Роль</th>
-            <th className='py-2'>Загрузка</th>
-            <th className='py-2'>Статусы</th>
-            <th className='py-2'>Просрочки</th>
-            <th className='py-2'>Профиль</th>
+        <thead className='border-b border-line bg-surface-muted'>
+          <tr className='text-left text-xs font-semibold uppercase tracking-normal text-content-muted'>
+            <th className='px-3 py-3'>Сотрудник</th>
+            <th className='px-3 py-3'>Роль</th>
+            <th className='px-3 py-3'>Загрузка</th>
+            <th className='px-3 py-3'>Статусы</th>
+            <th className='px-3 py-3'>Просрочки</th>
+            <th className='px-3 py-3'>Профиль</th>
           </tr>
         </thead>
         <tbody>
@@ -523,12 +524,12 @@ const Users = () => {
 
             return (
               <tr
-                className='border-b border-line text-content-secondary hover:bg-surface-muted/60'
+                className='border-b border-line text-content-secondary last:border-0 hover:bg-surface-muted/60'
                 key={user._id}
               >
-                <td className='p-2'>
+                <td className='p-3'>
                   <div className='flex items-center gap-3'>
-                    <div className='flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-sm text-white'>
+                    <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-sm font-semibold text-white'>
                       {getInitials(user.name)}
                     </div>
                     <div>
@@ -537,8 +538,8 @@ const Users = () => {
                     </div>
                   </div>
                 </td>
-                <td className='p-2'>{user.role}</td>
-                <td className='p-2'>
+                <td className='p-3'>{user.role}</td>
+                <td className='p-3'>
                   <div className='min-w-40'>
                     <div className='mb-1 flex justify-between text-xs text-content-muted'>
                       <span>{workload.active}/{workload.capacity}</span>
@@ -557,32 +558,32 @@ const Users = () => {
                     </div>
                   </div>
                 </td>
-                <td className='p-2'>
-                  <div className='flex flex-wrap gap-2 text-xs text-white'>
-                    <span className='rounded bg-blue-600 px-2 py-1'>todo {counts.todo}</span>
-                    <span className='rounded bg-amber-600 px-2 py-1'>
-                      progress {counts.inProgress}
+                <td className='p-3'>
+                  <div className='flex flex-wrap gap-2 text-xs'>
+                    <span className='ui-badge bg-surface-muted text-content-secondary'>К выполнению: {counts.todo}</span>
+                    <span className='ui-badge bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200'>
+                      В работе: {counts.inProgress}
                     </span>
-                    <span className='rounded bg-emerald-600 px-2 py-1'>
-                      done {counts.completed}
+                    <span className='ui-badge bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200'>
+                      Готово: {counts.completed}
                     </span>
                   </div>
                 </td>
-                <td className='p-2'>
+                <td className='p-3'>
                   <span
                     className={clsx(
-                      "rounded-full px-3 py-1 text-xs",
+                      "rounded-md px-3 py-1 text-xs font-semibold",
                       workload.overdue
-                        ? "bg-rose-600/20 text-rose-200"
+                        ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-200"
                         : "bg-surface-muted text-content-secondary"
                     )}
                   >
                     {workload.overdue}
                   </span>
                 </td>
-                <td className='p-2'>
+                <td className='p-3'>
                   <button
-                    className='rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+                    className='ui-button ui-button-primary px-3 py-2'
                     onClick={() => setProfileId(user._id)}
                     type='button'
                   >
@@ -611,14 +612,11 @@ const Users = () => {
         <div className='mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
           <div>
             <Title title='Команда' />
-            <p className='mt-2 text-sm text-content-muted'>
-              Профили, компетенции и нагрузка сотрудников в одном разделе.
-            </p>
           </div>
 
           {canAdmin && (
             <Button
-              className='flex flex-row-reverse items-center gap-1 rounded-md bg-blue-600 text-white 2xl:py-2.5'
+              className='ui-button-primary flex-row-reverse'
               icon={<IoMdAdd className='text-lg' />}
               label='Добавить пользователя'
               onClick={() => {
@@ -629,7 +627,7 @@ const Users = () => {
           )}
         </div>
 
-        <div className='mb-5 grid grid-cols-1 gap-4 md:grid-cols-4'>
+        <div className='mb-5 grid grid-cols-2 border-y border-line py-3 lg:grid-cols-4'>
           <Metric icon={<FiUser />} label='Всего сотрудников' value={teamSummary.total} />
           <Metric icon={<FiCheckCircle />} label='Активные' value={teamSummary.activeUsers} />
           <Metric icon={<FiAlertTriangle />} label='Перегружены' value={teamSummary.overloaded} />
@@ -643,31 +641,36 @@ const Users = () => {
           </div>
         )}
 
-        <div className='mb-5 flex flex-wrap gap-2'>
+        <div className='ui-toolbar mb-5'>
+          <div className='ui-segment' role='group' aria-label='Раздел команды'>
           <button
             className={clsx(
-              "rounded-md px-4 py-2 text-sm font-semibold",
+              "ui-segment-button",
               activeTab === "members"
-                ? "bg-blue-600 text-white"
-                : "bg-surface text-content-secondary hover:bg-surface-raised"
+                ? "bg-surface text-content shadow-sm"
+                : ""
             )}
             onClick={() => setActiveTab("members")}
+            aria-pressed={activeTab === "members"}
             type='button'
           >
             Профили команды
           </button>
           <button
             className={clsx(
-              "rounded-md px-4 py-2 text-sm font-semibold",
+              "ui-segment-button",
               activeTab === "workload"
-                ? "bg-blue-600 text-white"
-                : "bg-surface text-content-secondary hover:bg-surface-raised"
+                ? "bg-surface text-content shadow-sm"
+                : ""
             )}
             onClick={() => setActiveTab("workload")}
+            aria-pressed={activeTab === "workload"}
             type='button'
           >
             Нагрузка и статусы
           </button>
+          </div>
+          <SearchField placeholder='Найти сотрудника…' className='w-full sm:max-w-xs' />
         </div>
 
         {activeTab === "members" ? (
@@ -687,7 +690,7 @@ const Users = () => {
 
                 return (
                   <button
-                    className='rounded-md bg-surface p-4 text-left'
+                    className='ui-card p-4 text-left'
                     key={user._id}
                     onClick={() => setProfileId(user._id)}
                     type='button'
@@ -699,9 +702,9 @@ const Users = () => {
                       </div>
                       <span
                         className={clsx(
-                          "shrink-0 rounded-full px-2 py-1 text-xs",
+                          "shrink-0 rounded-md px-2 py-1 text-xs font-semibold",
                           workload.utilization >= 100
-                            ? "bg-rose-600/20 text-rose-300"
+                            ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
                             : "bg-surface-muted text-content-secondary"
                         )}
                       >

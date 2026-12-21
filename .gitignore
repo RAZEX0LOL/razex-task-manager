@@ -19,3 +19,5 @@ server/uploads/
 
 .codex_docx_generated/
 .codex_docx_render_source/
+
+server/.recordings/

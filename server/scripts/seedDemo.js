@@ -6,7 +6,10 @@ import Project from "../models/projectModel.js";
 import Task from "../models/taskModel.js";
 import User from "../models/userModel.js";
 
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "demo_123456";
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD;
+if (process.env.NODE_ENV === "production" || !DEMO_PASSWORD || DEMO_PASSWORD.length < 16) {
+  throw new Error("Use a development database and set DEMO_PASSWORD (at least 16 characters) in server/.env");
+}
 
 const ensureUser = async ({
   capacity = 5,
@@ -255,7 +258,6 @@ try {
   ]);
 
   console.log("Demo data created.");
-  console.log(`Demo password for all demo users: ${DEMO_PASSWORD}`);
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

@@ -67,7 +67,7 @@ const MentionInput = ({ candidates = [], onChange, placeholder, rows = 6, value 
   return (
     <div className='relative w-full'>
       <textarea
-        className='w-full rounded-md border border-line bg-surface-muted p-4 text-content outline-none focus:ring-2 ring-blue-500'
+        className='ui-input min-h-28 resize-y'
         onBlur={() => setTimeout(() => setMention(null), 150)}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
@@ -78,14 +78,14 @@ const MentionInput = ({ candidates = [], onChange, placeholder, rows = 6, value 
       />
 
       {suggestions.length > 0 && (
-        <ul className='absolute left-2 top-2 z-20 w-64 overflow-hidden rounded-md border border-line bg-surface shadow-lg'>
+        <ul className='absolute left-0 top-full z-20 mt-2 w-64 overflow-hidden rounded-lg border border-line bg-surface shadow-panel'>
           {suggestions.map((person, index) => (
             <li key={person._id}>
               <button
                 className={clsx(
                   "flex w-full flex-col items-start px-3 py-2 text-left text-sm",
                   index === highlighted
-                    ? "bg-blue-600 text-white"
+                    ? "bg-teal-600 text-white"
                     : "text-content hover:bg-surface-muted"
                 )}
                 onClick={() => applyMention(person)}
@@ -96,7 +96,7 @@ const MentionInput = ({ candidates = [], onChange, placeholder, rows = 6, value 
                 <span
                   className={clsx(
                     "text-xs",
-                    index === highlighted ? "text-blue-100" : "text-content-muted"
+                    index === highlighted ? "text-teal-100" : "text-content-muted"
                   )}
                 >
                   {person.title || person.role}

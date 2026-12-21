@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import {useState} from "react";
+import {FiEdit2, FiTrash2} from "react-icons/fi";
 import {MdKeyboardArrowDown, MdKeyboardArrowUp, MdKeyboardDoubleArrowUp,} from "react-icons/md";
 import {toast} from "sonner";
 import {useTrashTastMutation} from "../redux/slices/api/taskApiSlice.js";
@@ -53,62 +54,62 @@ const Table = ({ tasks }) => {
     };
 
     const TableHeader = () => (
-        <thead className='w-full border-b border-line'>
-        <tr className='w-full text-content text-left'>
-            <th className='py-2'>Название задачи</th>
-            <th className='py-2'>Проект</th>
-            <th className='py-2'>Приоритет</th>
-            <th className='py-2 line-clamp-1'>Дедлайн</th>
-            <th className='py-2'>Активы</th>
-            <th className='py-2'>Команда</th>
-            <th className='py-2 text-right'>{canEditAny ? "Действия" : ""}</th>
+        <thead className='w-full border-b border-line bg-surface-muted'>
+        <tr className='w-full text-left text-xs font-medium text-content-muted'>
+            <th className='px-3 py-3'>Название задачи</th>
+            <th className='px-3 py-3'>Проект</th>
+            <th className='px-3 py-3'>Приоритет</th>
+            <th className='px-3 py-3'>Срок</th>
+            <th className='px-3 py-3'>Активность</th>
+            <th className='px-3 py-3'>Команда</th>
+            <th className='px-3 py-3 text-right'>{canEditAny ? "Действия" : ""}</th>
         </tr>
         </thead>
     );
 
     const TableRow = ({ task }) => (
-        <tr className='border-b border-line text-content hover:bg-surface-muted'>
-            <td className='py-2'>
+        <tr className='border-b border-line text-content transition last:border-0 hover:bg-surface-muted/70'>
+            <td className='px-3 py-3'>
                 <Link to={`/task/${task._id}`}>
                     <div className='flex items-center gap-2'>
                         <TaskColor className={TASK_TYPE[task.stage]} />
-                        <p className='w-full line-clamp-2 text-base text-content'>
+                        <p className='w-full line-clamp-2 text-sm font-medium text-content hover:text-brand'>
                             {task?.title}
                         </p>
                     </div>
                 </Link>
             </td>
 
-            <td className='py-2'>
+            <td className='px-3 py-3'>
                 <span className='text-sm text-content-secondary'>
                     {task?.project?.name || "Без проекта"}
                 </span>
             </td>
 
-            <td className='py-2'>
+            <td className='px-3 py-3'>
                 <div className={"flex gap-1 items-center"}>
           <span className={clsx("text-lg", PRIOTITYSTYELS[task?.priority])}>
             {ICONS[task?.priority]}
           </span>
                     <span className='line-clamp-1'>
-            {PRIORITY_LABELS[task?.priority] || task?.priority} приоритет
+            {PRIORITY_LABELS[task?.priority] || task?.priority}
           </span>
                 </div>
             </td>
 
-            <td className='py-2'>
+            <td className='px-3 py-3'>
         <span
             className={clsx(
                 "text-sm",
-                isOverdue(task) ? "font-semibold text-rose-400" : "text-content"
+                isOverdue(task) ? "font-semibold text-rose-600 dark:text-rose-300" : "text-content"
             )}
         >
-          {formatDate(task?.dueDate)}
+          {task?.dueDate ? formatDate(task.dueDate) : "Без срока"}
             {isOverdue(task) && " · просрочено"}
         </span>
             </td>
 
-            <td className='py-2'>
+            <td className='px-3 py-3'>
                 <TaskAssets
                     activities={task?.activities?.length}
                     subTasks={task?.subTasks}
@@ -116,7 +117,7 @@ const Table = ({ tasks }) => {
                 />
             </td>
 
-            <td className='py-2'>
+            <td className='px-3 py-3'>
                 <div className='flex'>
                     {task?.team?.map((m, index) => (
                         <div
@@ -132,24 +133,30 @@ const Table = ({ tasks }) => {
                 </div>
             </td>
 
-            <td className='py-2 flex gap-2 md:gap-4 justify-end'>
+            <td className='px-3 py-3'>
+              <div className='flex justify-end gap-1'>
                 {canEditTask(user, task) && (
                     <>
                         <Button
-                            className='text-blue-600 hover:text-blue-500 sm:px-0 text-sm md:text-base'
-                            label='Редактировать'
+                            className='px-2 py-1 text-teal-600 hover:bg-teal-50 hover:text-teal-500 dark:text-teal-300 dark:hover:bg-teal-500/10 sm:px-2 text-sm'
+                            icon={<FiEdit2 />}
+                            aria-label='Редактировать задачу'
+                            title='Редактировать задачу'
                             type='button'
                             onClick={() => editClickHandler(task)}
                         />
 
                         <Button
-                            className='text-red-700 hover:text-red-500 sm:px-0 text-sm md:text-base'
-                            label='Удалить'
+                            className='px-2 py-1 text-rose-600 hover:bg-rose-50 hover:text-rose-500 dark:text-rose-300 dark:hover:bg-rose-500/10 sm:px-2 text-sm'
+                            icon={<FiTrash2 />}
+                            aria-label='Удалить задачу'
+                            title='Удалить задачу'
                             type='button'
                             onClick={() => deleteClicks(task._id)}
                         />
                     </>
                 )}
+              </div>
             </td>
         </tr>
     );
@@ -157,7 +164,7 @@ const Table = ({ tasks }) => {
     // На телефоне таблица уезжала в горизонтальный скролл, поэтому там
     // показываем те же данные карточками.
     const MobileCard = ({ task }) => (
-        <article className='rounded-md bg-surface p-4 shadow-sm'>
+        <article className='ui-card p-4'>
             <Link to={`/task/${task._id}`}>
                 <div className='flex items-start gap-2'>
                     <TaskColor className={clsx("mt-1.5 shrink-0", TASK_TYPE[task.stage])} />
@@ -204,15 +211,15 @@ const Table = ({ tasks }) => {
             </dl>
 
             {canEditTask(user, task) && (
-                <div className='mt-3 flex justify-end gap-4 border-t border-line pt-3'>
+                <div className='mt-3 flex justify-end gap-3 border-t border-line pt-3'>
                     <Button
-                        className='text-blue-500 text-sm sm:px-0'
+                        className='px-2 py-1 text-sm text-teal-600 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10'
                         label='Редактировать'
                         onClick={() => editClickHandler(task)}
                         type='button'
                     />
                     <Button
-                        className='text-rose-500 text-sm sm:px-0'
+                        className='px-2 py-1 text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10'
                         label='Удалить'
                         onClick={() => deleteClicks(task._id)}
                         type='button'
@@ -230,9 +237,9 @@ const Table = ({ tasks }) => {
                 ))}
             </div>
 
-            <div className='hidden bg-surface px-2 md:block md:px-4 pt-4 pb-9 shadow-md rounded'>
+            <div className='ui-table-shell hidden md:block'>
                 <div className='overflow-x-auto'>
-                    <table className='w-full'>
+                    <table className='w-full min-w-[850px] text-sm'>
                         <TableHeader />
                         <tbody>
                         {tasks?.map((task) => (

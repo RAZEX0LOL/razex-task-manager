@@ -57,13 +57,14 @@ export const updateURL = ({ searchTerm, navigate, location }) => {
 };
 
 export const PRIOTITYSTYELS = {
-  high: "text-red-600",
-  medium: "text-yellow-600",
-  low: "text-blue-600",
+  high: "text-rose-600 dark:text-rose-300",
+  medium: "text-amber-700 dark:text-amber-300",
+  normal: "text-content-muted",
+  low: "text-content-secondary",
 };
 
 export const TASK_TYPE = {
-  todo: "bg-blue-600",
+  todo: "bg-stone-400",
   "in progress": "bg-yellow-600",
   completed: "bg-green-600",
 };
@@ -82,7 +83,7 @@ export const STAGE_LABELS = {
 };
 
 export const BGS = [
-  "bg-blue-600",
+  "bg-teal-600",
   "bg-yellow-600",
   "bg-red-600",
   "bg-green-600",

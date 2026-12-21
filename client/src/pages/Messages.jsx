@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import {useEffect, useMemo, useRef, useState} from "react";
 import {
+  FiArrowLeft,
   FiEdit3,
   FiMessageCircle,
   FiPaperclip,
@@ -8,8 +9,10 @@ import {
   FiSearch,
   FiSend,
   FiUsers,
+  FiPhone,
 } from "react-icons/fi";
 import {useSelector} from "react-redux";
+import {Link} from "react-router-dom";
 import {toast} from "sonner";
 import {EmptyState, Loading, ModalWrapper, Title} from "../components";
 import {
@@ -57,7 +60,7 @@ const MessageAttachments = ({ attachments, isMine }) => {
           <a
             className={clsx(
               "flex items-center gap-2 rounded-md px-3 py-2 text-xs hover:underline",
-              isMine ? "bg-blue-700/60 text-white" : "bg-surface text-content"
+              isMine ? "bg-brand-soft text-content" : "border border-line bg-surface text-content"
             )}
             href={url}
             key={attachment.url}
@@ -151,7 +154,7 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
         <label className='flex flex-col gap-2 text-sm text-content-secondary'>
           Название беседы
           <input
-            className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+            className='ui-input'
             onChange={(event) => setTitle(event.target.value)}
             placeholder='Необязательно для личной переписки'
             value={title}
@@ -160,7 +163,7 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
 
         <div>
           <label className='text-sm text-content-secondary'>Участники</label>
-          <div className='mt-2 flex items-center gap-2 rounded-md border border-line bg-surface-muted px-3 py-2'>
+          <div className='mt-2 flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 focus-within:border-teal-500 focus-within:ring-4 focus-within:ring-teal-500/10'>
             <FiSearch className='text-content-muted' />
             <input
               className='flex-1 bg-transparent text-sm text-content outline-none placeholder:text-content-muted'
@@ -180,14 +183,14 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
                 <button
                   className={clsx(
                     "flex w-full items-center justify-between gap-3 border-b border-line px-3 py-3 text-left hover:bg-surface-raised",
-                    selectedIds.includes(contact._id) && "bg-blue-950/40"
+                    selectedIds.includes(contact._id) && "bg-teal-50 dark:bg-teal-500/10"
                   )}
                   key={contact._id}
                   onClick={() => toggleContact(contact._id)}
                   type='button'
                 >
                   <div className='flex items-center gap-3'>
-                    <div className='flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-xs font-semibold text-white'>
+                    <div className='flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white'>
                       {getInitials(contact.name)}
                     </div>
                     <div>
@@ -201,7 +204,7 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
                     className={clsx(
                       "rounded-full px-2 py-1 text-xs",
                       selectedIds.includes(contact._id)
-                        ? "bg-blue-600 text-white"
+                        ? "bg-teal-600 text-white"
                         : "bg-surface-muted text-content-secondary"
                     )}
                   >
@@ -218,7 +221,7 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
         <label className='flex flex-col gap-2 text-sm text-content-secondary'>
           Первое сообщение
           <textarea
-            className='min-h-24 rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+            className='ui-input min-h-24'
             onChange={(event) => setMessage(event.target.value)}
             placeholder='Можно оставить пустым'
             value={message}
@@ -227,14 +230,14 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
 
         <div className='flex justify-end gap-3'>
           <button
-            className='rounded-md bg-surface-raised px-4 py-2 text-sm font-semibold text-content hover:bg-surface-raised'
+            className='ui-button ui-button-secondary'
             onClick={onClose}
             type='button'
           >
             Отмена
           </button>
           <button
-            className='rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60'
+            className='ui-button ui-button-primary disabled:opacity-60'
             disabled={isLoading}
             type='submit'
           >
@@ -249,8 +252,13 @@ const CreateConversationModal = ({ onClose, onCreated, open }) => {
 const Messages = () => {
   const { user } = useSelector((state) => state.auth);
   const [activeId, setActiveId] = useState("");
-  const [draft, setDraft] = useState("");
-  const [pendingFiles, setPendingFiles] = useState([]);
+  const [drafts, setDrafts] = useState({});
+  const draft = drafts[activeId] || "";
+  const setDraft = (value) => setDrafts((previous) => ({ ...previous, [activeId]: value }));
+  const [attachmentsByConversation, setAttachmentsByConversation] = useState({});
+  const pendingFiles = attachmentsByConversation[activeId] || [];
+  const setPendingFiles = (value) => setAttachmentsByConversation((previous) => ({ ...previous, [activeId]: typeof value === "function" ? value(previous[activeId] || []) : value }));
+  const [conversationSearch, setConversationSearch] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(
@@ -263,6 +271,11 @@ const Messages = () => {
     refetch: refetchConversations,
   } = useGetConversationsQuery();
   const conversations = useMemo(() => data?.conversations || [], [data?.conversations]);
+  const visibleConversations = conversations.filter((conversation) =>
+    getConversationTitle(conversation, user?._id)
+      .toLocaleLowerCase("ru")
+      .includes(conversationSearch.trim().toLocaleLowerCase("ru"))
+  );
   const {
     data: messageData,
     isFetching: isMessagesFetching,
@@ -276,12 +289,6 @@ const Messages = () => {
   );
   const messages = useMemo(() => messageData?.messages || [], [messageData?.messages]);
   const messagesEndRef = useRef(null);
-
-  useEffect(() => {
-    if (!activeId && conversations.length) {
-      setActiveId(conversations[0]._id);
-    }
-  }, [activeId, conversations]);
 
   // Лента открывается и обновляется на самом свежем сообщении, а не на самом старом.
   useEffect(() => {
@@ -387,16 +394,13 @@ const Messages = () => {
 
   return (
     <>
-      <div className='flex h-[calc(100vh-120px)] min-h-[640px] flex-col gap-5'>
+      <div className='flex h-[calc(100dvh-112px)] min-h-[420px] flex-col gap-5'>
         <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
           <div>
             <Title title='Сообщения' />
-            <p className='mt-2 text-sm text-content-muted'>
-              Личные и групповые беседы команды.
-            </p>
           </div>
           <button
-            className='inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 md:w-fit'
+            className='ui-button ui-button-primary md:w-fit'
             onClick={() => setIsCreateOpen(true)}
             type='button'
           >
@@ -405,28 +409,29 @@ const Messages = () => {
           </button>
         </div>
 
-        <div className='grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[360px_1fr]'>
-          <aside className='flex min-h-0 flex-col rounded-md bg-surface'>
+        <div className='grid min-h-0 flex-1 grid-cols-1 border-y border-line md:grid-cols-[280px_minmax(0,1fr)]'>
+          <aside className={clsx('min-h-0 flex-col overflow-hidden md:flex md:border-r md:border-line', activeId ? 'hidden' : 'flex')}>
             <div className='border-b border-line p-4'>
               <div className='flex items-center gap-2 text-content'>
                 <FiMessageCircle />
                 <h3 className='font-semibold'>Беседы</h3>
               </div>
+              <input type='search' aria-label='Найти беседу' placeholder='Найти беседу…' className='ui-input mt-3' value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} />
             </div>
 
             <div className='min-h-0 flex-1 overflow-y-auto'>
-              {conversations.length ? (
-                conversations.map((conversation) => (
+              {visibleConversations.length ? (
+                visibleConversations.map((conversation) => (
                   <button
                     className={clsx(
-                      "flex w-full gap-3 border-b border-line p-4 text-left hover:bg-surface-raised",
-                      conversation._id === activeId && "bg-blue-950/30"
+                      "flex w-full gap-3 border-b border-line p-4 text-left last:border-0 hover:bg-surface-muted",
+                      conversation._id === activeId && "bg-brand-soft"
                     )}
                     key={conversation._id}
                     onClick={() => setActiveId(conversation._id)}
                     type='button'
                   >
-                    <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-semibold text-white'>
+                    <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-semibold text-white'>
                       {conversation.type === "group" ? (
                         <FiUsers />
                       ) : (
@@ -439,7 +444,7 @@ const Messages = () => {
                           {getConversationTitle(conversation, user?._id)}
                         </p>
                         {conversation.unreadCount > 0 && (
-                          <span className='rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white'>
+                          <span className='rounded-md bg-teal-600 px-2 py-0.5 text-xs font-semibold text-white'>
                             {conversation.unreadCount}
                           </span>
                         )}
@@ -455,22 +460,26 @@ const Messages = () => {
                 ))
               ) : (
                 <div className='p-6 text-center text-sm text-content-muted'>
-                  Бесед пока нет. Нажмите «Новая беседа», чтобы написать коллеге.
+                  {conversationSearch.trim() ? "Беседы не найдены" : "Бесед пока нет"}
                 </div>
               )}
             </div>
           </aside>
 
-          <section className='flex min-h-0 flex-col rounded-md bg-surface'>
+          <section className={clsx('min-h-0 min-w-0 flex-col overflow-hidden md:flex', activeId ? 'flex' : 'hidden')}>
             {activeConversation ? (
               <>
-                <div className='border-b border-line p-4'>
+                <div className='flex items-center gap-3 border-b border-line p-4'>
+                  <Link to={`/meetings?conversation=${activeId}`} className='ui-icon-button' title='Создать встречу' aria-label='Создать встречу'><FiPhone /></Link>
+                  <button type='button' onClick={() => setActiveId("")} className='ui-icon-button md:hidden' aria-label='Назад к беседам'><FiArrowLeft /></button>
+                  <div className='min-w-0'>
                   <h3 className='font-semibold text-content'>
                     {getConversationTitle(activeConversation, user?._id)}
                   </h3>
                   <p className='mt-1 text-sm text-content-muted'>
-                    {(activeConversation.participants || []).length} участников
+                    Участников: {(activeConversation.participants || []).length}
                   </p>
+                  </div>
                 </div>
 
                 <div className='min-h-0 flex-1 overflow-y-auto p-4'>
@@ -491,14 +500,14 @@ const Messages = () => {
                           >
                             <div
                               className={clsx(
-                                "max-w-[78%] rounded-md px-4 py-3",
+                                "min-w-0 max-w-[88%] rounded-lg px-4 py-3 md:max-w-[75%]",
                                 isMine
-                                  ? "bg-blue-600 text-white"
+                                  ? "bg-brand-soft text-content"
                                   : "bg-surface-muted text-content"
                               )}
                             >
                               {!isMine && (
-                                <p className='mb-1 text-xs font-semibold text-blue-200'>
+                                <p className='mb-1 text-xs font-semibold text-teal-600 dark:text-teal-200'>
                                   {message.sender?.name || "Пользователь"}
                                 </p>
                               )}
@@ -514,7 +523,7 @@ const Messages = () => {
                               <p
                                 className={clsx(
                                   "mt-2 text-right text-xs",
-                                  isMine ? "text-blue-100" : "text-content-muted"
+                                  "text-content-muted"
                                 )}
                               >
                                 {formatMessageDate(message.createdAt)}
@@ -533,7 +542,7 @@ const Messages = () => {
                 </div>
 
                 <form
-                  className='flex flex-col gap-3 border-t border-line p-4'
+                  className='flex flex-col gap-3 border-t border-line py-3 md:p-4'
                   onSubmit={submitMessage}
                 >
                   {pendingFiles.length > 0 && (
@@ -558,7 +567,7 @@ const Messages = () => {
                     </div>
                   )}
 
-                  <div className='flex gap-3'>
+                  <div className='flex items-end gap-2'>
                     <input
                       className='hidden'
                       multiple
@@ -567,7 +576,7 @@ const Messages = () => {
                       type='file'
                     />
                     <button
-                      className='inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line text-content-secondary hover:border-blue-500 hover:text-content disabled:opacity-60'
+                      className='ui-icon-button h-10 w-10 shrink-0 disabled:opacity-60'
                       disabled={isUploading || isSending}
                       onClick={() => fileInputRef.current?.click()}
                       title='Прикрепить файл'
@@ -576,14 +585,18 @@ const Messages = () => {
                       <FiPaperclip />
                     </button>
                     <textarea
-                      className='min-h-12 flex-1 resize-none rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-content outline-none focus:border-blue-500'
+                      className='min-h-10 min-w-0 flex-1 resize-none rounded-md border border-line bg-surface px-3 py-2 text-base text-content outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 md:text-sm'
+                      aria-label='Сообщение'
+                      rows={2}
                       onChange={(event) => setDraft(event.target.value)}
                       onKeyDown={handleDraftKeyDown}
-                      placeholder='Напишите сообщение... (Enter — отправить, Shift+Enter — перенос строки)'
+                      placeholder='Сообщение…'
                       value={draft}
                     />
                     <button
-                      className='inline-flex h-12 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60'
+                      className='ui-button ui-button-primary h-10 w-10 shrink-0 px-0 disabled:opacity-60 md:w-auto md:px-4'
+                      aria-label={isUploading ? "Загрузка вложений" : "Отправить"}
+                      title={isUploading ? "Загрузка вложений" : "Отправить"}
                       disabled={
                         isSending ||
                         isUploading ||
@@ -592,7 +605,7 @@ const Messages = () => {
                       type='submit'
                     >
                       <FiSend />
-                      {isUploading ? "Загрузка..." : "Отправить"}
+                      <span className='hidden md:inline'>{isUploading ? "Загрузка..." : "Отправить"}</span>
                     </button>
                   </div>
                 </form>
@@ -601,7 +614,6 @@ const Messages = () => {
               <EmptyState
                 action={{ label: "Новая беседа", onClick: () => setIsCreateOpen(true) }}
                 className='h-full justify-center bg-transparent'
-                description='Переписка ведется внутри системы: обсуждение задач и приемки остается рядом с работой.'
                 icon={<FiMessageCircle />}
                 title='Выберите беседу или создайте новую'
               />

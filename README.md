@@ -2,31 +2,32 @@
 
 [![CI](https://github.com/RAZEX0LOL/razex-task-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/RAZEX0LOL/razex-task-manager/actions/workflows/ci.yml)
 
-A full-stack project delivery platform for internal teams and their clients.
-It combines project planning, Kanban workflows, client acceptance, reporting,
-real-time conversations, notifications, audit history, and optional
-AI-assisted decisions in one application.
+Teams plan work, run meetings and submit completed tasks for client approval.
+A meeting can produce a draft protocol with decisions, risks and suggested tasks.
+A team member reviews each suggestion before adding it to the board.
 
-This repository is a security-reviewed, code-only portfolio snapshot. Private
-deployment history, customer data, academic materials, and infrastructure
-identifiers are intentionally excluded.
+This portfolio snapshot uses synthetic data in the screenshots. It excludes
+private deployment history, customer data and internal infrastructure.
 
 ## Product walkthrough
 
-The screenshots below show the public build with synthetic project data.
+![Dashboard with progress, priorities and outstanding reviews](docs/images/dashboard-overview.jpg)
 
-![Dashboard with delivery and acceptance metrics](docs/images/dashboard-overview.jpg)
-
-| Kanban workflow | Real-time team conversations |
+| Project plan | Meeting protocol |
 | --- | --- |
-| ![Kanban board with filters and priorities](docs/images/task-board.jpg) | ![Project conversation with multiple roles](docs/images/messages.jpg) |
-| **Portfolio overview** | **Client report** |
-| ![Delivery status across projects](docs/images/portfolio.jpg) | ![Progress, budget, and review status](docs/images/project-report.jpg) |
+| ![Schedule and task dependencies](docs/images/project-workspace.jpg) | ![Decisions and proposed tasks](docs/images/meeting-protocol.jpg) |
+| **Kanban board** | **Team chat** |
+| ![Tasks by stage](docs/images/task-board.jpg) | ![Project conversations](docs/images/messages.jpg) |
+| **Portfolio** | **Team analytics** |
+| ![Delivery status across projects](docs/images/portfolio.jpg) | ![Completion rates and workload](docs/images/team-analytics.jpg) |
 
-[View the sign-in screen](docs/images/login.jpg)
+[View the sign-in screen](docs/images/login.png)
 
 ## What it demonstrates
 
+- Project planning with dependencies, baselines and change requests.
+- Meeting protocols with decisions, risks and task proposals.
+- Team analytics with completion trends and configurable targets.
 - Project workspaces with owners, managers, members, clients, budgets,
   milestones, status, health metrics, and audit history.
 - Kanban drag-and-drop and table views with project, assignee, stage, priority,
@@ -59,7 +60,7 @@ The screenshots below show the public build with synthetic project data.
   limits, path traversal protection, and cleanup of orphaned task files.
 - Fail-fast environment validation, health endpoint, graceful shutdown,
   Docker images, Nginx static delivery, and GitHub Actions CI.
-- **79 automated tests:** 21 unit/security tests and 58 isolated integration
+- **134 automated tests** across 47 unit and 87 integration
   tests covering REST, MongoDB, WebSocket, roles, messages, uploads, acceptance,
   filters, analytics, and AI fallbacks.
 
@@ -77,7 +78,7 @@ React + Vite
              ▼
 Express API
   ├─ role- and project-aware access control
-  ├─ task, project, user, conversation, upload, and AI routes
+  ├─ task, project, workspace, meeting, analytics, chat and AI routes
   ├─ audit log, notifications, rate limits, and validation
   └─ local heuristic fallbacks for optional OpenAI features
              │
@@ -128,16 +129,21 @@ then start MongoDB:
 docker compose up -d mongo
 ```
 
-Create reproducible demo data:
+Set `DEMO_PASSWORD` in `server/.env` to a unique value of at least 16 characters.
+Use a dedicated development database for the demo accounts.
 
 ```bash
 bun run --cwd server seed:demo
 ```
 
-The demo password is `demo_123456` unless `DEMO_PASSWORD` is set. Available
+Available
 accounts include `demo.admin@example.com`, `demo.manager@example.com`,
 `demo.employee@example.com`, `demo.qa@example.com`, and
 `demo.client@example.com`.
+
+For a larger sample, run `bun run --cwd server seed:showcase` after creating
+an administrator. It adds 12 projects and 480 tasks and stores the generated
+demo password in `server/.env`.
 
 Start the API and client in separate terminals:
 
@@ -148,6 +154,18 @@ bun run dev:client
 
 The client runs at `http://localhost:3000`; the API runs at
 `http://localhost:8800/api`.
+
+## Optional services
+
+The default setup does not start media or AI services. For live calls, set
+`LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. Recording requires
+LiveKit Egress with a shared volume mounted at `/recordings` on Egress and
+`MEETING_RECORDINGS_DIR` on the API. Keep recordings outside the web root.
+
+Transcription uses `STT_API_URL`. Protocol generation can use a dedicated
+OpenAI-compatible provider via `MEETING_AI_BASE_URL`, `MEETING_AI_MODEL` and
+`MEETING_AI_API_KEY`. Configure providers only for data you can share with them.
+See [server/.env.example](server/.env.example) for optional settings.
 
 ## Verification
 
@@ -163,8 +181,8 @@ Full test suite with MongoDB available at `TEST_MONGODB_URI`:
 bun run test
 ```
 
-Integration tests refuse to run against a database URI that does not contain
-`test`, create their own fixtures, and remove the isolated database afterward.
+Use a database name containing `test`. Each suite creates and removes its own
+randomly named database on that server. No live media or AI provider is required.
 
 ## Docker
 

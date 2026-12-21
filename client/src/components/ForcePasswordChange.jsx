@@ -58,10 +58,10 @@ const ForcePasswordChange = () => {
   };
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4'>
-      <div className='w-full max-w-md rounded-lg bg-surface p-6 shadow-2xl'>
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm'>
+      <div className='ui-card w-full max-w-md p-6 shadow-2xl'>
         <div className='flex items-center gap-3 text-content'>
-          <span className='flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-amber-500'>
+          <span className='flex h-11 w-11 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300'>
             <FiShield size={22} />
           </span>
           <div>
@@ -77,7 +77,7 @@ const ForcePasswordChange = () => {
             Временный пароль
             <input
               autoComplete='current-password'
-              className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+              className='ui-input'
               onChange={(event) => update("currentPassword", event.target.value)}
               required
               type='password'
@@ -89,7 +89,7 @@ const ForcePasswordChange = () => {
             Новый пароль
             <input
               autoComplete='new-password'
-              className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+              className='ui-input'
               minLength={MIN_LENGTH}
               onChange={(event) => update("password", event.target.value)}
               required
@@ -105,7 +105,7 @@ const ForcePasswordChange = () => {
             Повторите новый пароль
             <input
               autoComplete='new-password'
-              className='rounded-md border border-line bg-surface-muted px-3 py-2 text-content outline-none focus:border-blue-500'
+              className='ui-input'
               onChange={(event) => update("confirm", event.target.value)}
               required
               type='password'
@@ -114,7 +114,7 @@ const ForcePasswordChange = () => {
           </label>
 
           <button
-            className='mt-2 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60'
+            className='ui-button ui-button-primary mt-2 disabled:opacity-60'
             disabled={isLoading}
             type='submit'
           >

@@ -19,6 +19,7 @@ const taskSchema = new Schema(
       default: "todo",
       enum: ["todo", "in progress", "completed"],
     },
+    completedAt: Date,
     activities: [
       {
         type: {
@@ -55,6 +56,7 @@ const taskSchema = new Schema(
     team: [{ type: Schema.Types.ObjectId, ref: "User" }],
     // Автор задачи: от него зависит, может ли человек её править.
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
+    sourceKey: { type: String },
     // Заявку от заказчика видно сразу, чтобы менеджер мог её разобрать.
     source: {
       type: String,
@@ -84,6 +86,7 @@ taskSchema.index({ isTrashed: 1, stage: 1 });
 taskSchema.index({ team: 1, isTrashed: 1 });
 taskSchema.index({ project: 1, isTrashed: 1 });
 taskSchema.index({ isTrashed: 1, stage: 1, dueDate: 1 });
+taskSchema.index({ sourceKey: 1 }, { unique: true, partialFilterExpression: { sourceKey: { $type: "string" } } });
 
 const Task = mongoose.model("Task", taskSchema);
 

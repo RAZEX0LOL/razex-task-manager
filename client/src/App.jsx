@@ -1,10 +1,10 @@
-import {Transition} from "@headlessui/react";
-import {Fragment, Suspense, lazy, useRef} from "react";
+import {Dialog, Transition} from "@headlessui/react";
+import {Fragment, Suspense, lazy, useEffect, useRef} from "react";
 import {IoMdClose} from "react-icons/io";
 import {useDispatch, useSelector} from "react-redux";
 import {Navigate, Outlet, Route, Routes, useLocation} from "react-router-dom";
 import {Toaster} from "sonner";
-import {AssistantWidget, ErrorBoundary, ForcePasswordChange, Navbar, Sidebar} from "./components";
+import {ErrorBoundary, ForcePasswordChange, Navbar, Sidebar} from "./components";
 import useRealtimeSync from "./hooks/useRealtimeSync";
 import {setOpenSidebar} from "./redux/slices/authSlice";
 import {canUseTrash, canViewTeamReports, isClient} from "./utils";
@@ -13,12 +13,15 @@ const ClientPortal = lazy(() => import("./pages/ClientPortal"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Messages = lazy(() => import("./pages/Messages"));
+const Meetings = lazy(() => import("./pages/Meetings"));
+const TeamAnalytics = lazy(() => import("./pages/TeamAnalytics"));
 const MyTasks = lazy(() => import("./pages/MyTasks"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
 const Profile = lazy(() => import("./pages/Profile"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const ProjectReport = lazy(() => import("./pages/ProjectReport"));
+const ProjectWorkspace = lazy(() => import("./pages/ProjectWorkspace"));
 const Projects = lazy(() => import("./pages/Projects"));
 const TaskDetail = lazy(() => import("./pages/TaskDetail"));
 const Tasks = lazy(() => import("./pages/Tasks"));
@@ -32,27 +35,31 @@ const PageFallback = () => (
 function Layout() {
   const { user } = useSelector((state) => state.auth);
   const location = useLocation();
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [location.pathname]);
 
   // Живые обновления задач, чата и уведомлений вместо периодического опроса.
   useRealtimeSync();
 
   return user ? (
-    <div className='w-full h-screen flex flex-col md:flex-row'>
-      <div className='w-1/5 h-screen bg-surface sticky top-0 hidden md:block'>
+    <div className='flex h-dvh w-full flex-col overflow-hidden bg-canvas text-content md:flex-row'>
+      <a href='#page-content' className='ui-skip-link'>К содержимому</a>
+      <div className='hidden h-full w-[232px] shrink-0 border-r border-line bg-surface-muted md:block'>
         <Sidebar />
       </div>
 
       <MobileSidebar />
 
-      <div className='flex-1 overflow-y-auto'>
+      <div ref={contentRef} className='min-w-0 flex-1 overflow-y-auto'>
         <Navbar />
 
-        <div className='p-4 2xl:px-10'>
-          <Outlet />
+        <div id='page-content' tabIndex={-1} className='mx-auto w-full max-w-[1600px] px-4 pb-24 pt-6 outline-none sm:px-7 md:pb-10 lg:px-9'>
+          <Suspense fallback={<PageFallback />}><Outlet /></Suspense>
         </div>
       </div>
-
-      <AssistantWidget />
 
       {/* Перекрывает интерфейс, пока временный пароль не заменён. */}
       <ForcePasswordChange />
@@ -92,7 +99,6 @@ const RequireAccess = ({ children, allowed }) => {
 
 const MobileSidebar = () => {
   const { isSidebarOpen } = useSelector((state) => state.auth);
-  const mobileMenuRef = useRef(null);
   const dispatch = useDispatch();
 
   const closeSidebar = () => {
@@ -104,36 +110,33 @@ const MobileSidebar = () => {
       <Transition
         show={isSidebarOpen}
         as={Fragment}
-        enter='transition-opacity duration-700'
-        enterFrom='opacity-x-10'
-        enterTo='opacity-x-100'
-        leave='transition-opacity duration-700'
-        leaveFrom='opacity-x-100'
-        leaveTo='opacity-x-0'
+        enter='transition-opacity duration-200'
+        enterFrom='opacity-0'
+        enterTo='opacity-100'
+        leave='transition-opacity duration-150'
+        leaveFrom='opacity-100'
+        leaveTo='opacity-0'
       >
-        {() => (
-          <div
-            ref={(node) => (mobileMenuRef.current = node)}
-            className={`md:hidden w-full h-full bg-black/40 transition-transform duration-700 transform
-             ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
-            onClick={() => closeSidebar()}
-          >
-            <div className='bg-surface w-4/5 max-w-xs h-full overflow-y-auto'>
-              <div className='w-full flex justify-end px-5 pt-5'>
+          <Dialog onClose={closeSidebar} className='relative z-40 md:hidden'>
+            <div className='fixed inset-0 bg-black/35' aria-hidden='true' />
+            <Dialog.Panel className='fixed inset-y-0 left-0 flex w-[min(300px,88vw)] flex-col border-r border-line bg-surface-muted shadow-2xl'>
+              <Dialog.Title className='sr-only'>Навигация</Dialog.Title>
+              <div className='absolute right-2 top-3'>
                 <button
                   onClick={() => closeSidebar()}
-                  className='flex justify-end items-end'
+                  className='ui-icon-button'
+                  type='button'
+                  aria-label='Закрыть меню'
                 >
-                  <IoMdClose size={25} />
+                  <IoMdClose size={22} />
                 </button>
               </div>
 
-              <div className='-mt-10'>
+              <div className='min-h-0 flex-1'>
                 <Sidebar />
               </div>
-            </div>
-          </div>
-        )}
+            </Dialog.Panel>
+          </Dialog>
       </Transition>
     </>
   );
@@ -152,6 +155,9 @@ const App = () => {
               <Route path='/client' element={<ClientPortal />} />
               <Route path='/my-tasks' element={<MyTasks />} />
               <Route path='/messages' element={<Messages />} />
+              <Route path='/meetings' element={<Meetings />} />
+              <Route path='/meetings/:id' element={<Meetings />} />
+              <Route path='/team-analytics' element={<RequireAccess allowed={canViewTeamReports}><TeamAnalytics /></RequireAccess>} />
               <Route path='/notifications' element={<Notifications />} />
               <Route
                 path='/portfolio'
@@ -165,6 +171,7 @@ const App = () => {
               <Route path='/profile' element={<Profile />} />
               <Route path='/projects/:id' element={<ProjectDetail />} />
               <Route path='/projects/:id/report' element={<ProjectReport />} />
+              <Route path='/projects/:id/workspace' element={<ProjectWorkspace />} />
               <Route path='/tasks' element={<Tasks />} />
               <Route path='/completed/:status?' element={<Tasks />} />
               <Route path='/in-progress/:status?' element={<Tasks />} />

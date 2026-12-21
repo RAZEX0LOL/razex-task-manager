@@ -1,4 +1,4 @@
-import moment from "moment";
+import moment from "moment/moment";
 import { FiClock } from "react-icons/fi";
 import { useGetTaskAuditQuery } from "../../redux/slices/api/taskApiSlice";
 import { formatDate, PRIORITY_LABELS, STAGE_LABELS } from "../../utils";

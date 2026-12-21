@@ -1,5 +1,5 @@
 import asyncHandler from "express-async-handler";
-import OpenAI from "openai";
+import { getOpenAIClient } from "../utils/openaiClient.js";
 import Conversation from "../models/conversationModel.js";
 import Notice from "../models/notis.js";
 import Project from "../models/projectModel.js";
@@ -97,10 +97,7 @@ const normalizeCapacity = (capacity) => {
   return { capacity: Math.round(value) };
 };
 
-const createOpenAIClient = () =>
-  process.env.OPENAI_API_KEY
-    ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    : null;
+const createOpenAIClient = () => getOpenAIClient();
 
 const normalizeAnalysisList = (items) => {
   if (Array.isArray(items)) {

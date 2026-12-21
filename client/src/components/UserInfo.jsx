@@ -4,14 +4,16 @@ import {getInitials} from "../utils";
 
 export default function UserInfo({ user }) {
   return (
-    <div className='px-4'>
-      <Popover className='relative'>
+    <div className='h-full w-full'>
+      <Popover className='relative h-full w-full'>
         {() => (
           <>
             <Popover.Button
-              className={` group inline-flex items-center outline-none `}
+              className='inline-flex h-full w-full items-center justify-center rounded-full text-xs outline-none focus-visible:ring-2 focus-visible:ring-brand'
+              aria-label={`Профиль: ${user?.name || "Сотрудник"}`}
+              title={user?.name}
             >
-              <span className='text-center'>{getInitials(user?.name)}</span>
+              <span className='whitespace-nowrap text-center'>{getInitials(user?.name)}</span>
             </Popover.Button>
             <Transition
               as={Fragment}
@@ -22,20 +24,20 @@ export default function UserInfo({ user }) {
               leaveFrom='opacity-100 translate-y-0'
               leaveTo='opacity-0 translate-y-1'
             >
-              <Popover.Panel className='absolute left-1/2 z-10 mt-3 w-80 max-w-sm -translate-x-1/2 transform px-4 sm:px-0'>
-                <div className='flex items-center gap-4 rounded-lg shadow-lg bg-surface p-8'>
-                  <div className='w-16 h-16 bg-blue-600 rounded-full text-white flex items-center justify-center text-2xl'>
+              <Popover.Panel className='fixed inset-x-4 top-20 z-30 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-72'>
+                <div className='flex items-center gap-3 rounded-lg border border-line bg-surface p-4 shadow-panel'>
+                  <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm text-brand'>
                     <span className='text-center font-bold'>
                       {getInitials(user?.name)}
                     </span>
                   </div>
-                  <div className='flex flex-col gap-y-1'>
-                    <p className='text-content text-xl font-bold'>{user?.name}</p>
-                    <span className='text-base text-content-muted'>
+                  <div className='flex min-w-0 flex-col gap-y-1'>
+                    <p className='text-sm font-semibold text-content'>{user?.name}</p>
+                    <span className='text-sm text-content-muted'>
                       {user?.title}
                     </span>
-                    <span className='text-blue-500'>
-                      {user?.email ?? "email@example.com"}
+                    <span className='text-sm text-teal-600 dark:text-teal-300'>
+                      {user?.email}
                     </span>
                   </div>
                 </div>

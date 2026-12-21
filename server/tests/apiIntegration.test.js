@@ -1,3 +1,5 @@
+import { testDatabase } from "./testDatabase.js";
+import { randomUUID } from "node:crypto";
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
@@ -12,20 +14,7 @@ import User from "../models/userModel.js";
 import { parseRiskAnalysisContent } from "../controllers/projectController.js";
 
 process.env.NODE_ENV = "test";
-process.env.JWT_SECRET = process.env.JWT_SECRET || "test_jwt_secret";
-
-const testMongoUri =
-  process.env.TEST_MONGODB_URI ||
-  process.env.MONGODB_TEST_URI ||
-  "mongodb://127.0.0.1:27017/task_manager_test";
-
-const assertSafeTestDatabase = (uri) => {
-  if (!/test/i.test(uri)) {
-    throw new Error(
-      "Refusing to run integration tests against a database URI without 'test' in its name"
-    );
-  }
-};
+process.env.JWT_SECRET = randomUUID();
 
 let server;
 let apiBaseUrl;
@@ -239,8 +228,7 @@ const seedDatabase = async () => {
 
 describe("API integration tests with isolated database", () => {
   before(async () => {
-    assertSafeTestDatabase(testMongoUri);
-    await mongoose.connect(testMongoUri);
+    await mongoose.connect(testDatabase("api"));
     await mongoose.connection.dropDatabase();
     fixtures = await seedDatabase();
 

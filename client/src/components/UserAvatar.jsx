@@ -30,11 +30,11 @@ const UserAvatar = () => {
 
   return (
       <>
-        <div className=''>
+        <div>
           <Menu as='div' className='relative inline-block text-left'>
             <div>
-              <Menu.Button className='w-10 h-10 2xl:w-12 2xl:h-12 items-center justify-center rounded-full bg-blue-600'>
-              <span className='text-white font-semibold'>
+              <Menu.Button aria-label='Меню пользователя' title={user?.name} className='flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-raised text-content transition hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand'>
+              <span className='text-sm font-semibold'>
                 {getInitials(user?.name)}
               </span>
               </Menu.Button>
@@ -49,13 +49,19 @@ const UserAvatar = () => {
                 leaveFrom='transform opacity-100 scale-100'
                 leaveTo='transform opacity-0 scale-95'
             >
-              <Menu.Items className='absolute right-0 mt-2 w-56 origin-top-right divide-y divide-line rounded-md bg-surface shadow-2xl ring-1 ring-black/5 focus:outline-none'>
-                <div className='p-4'>
+              <Menu.Items className='absolute right-0 mt-2 w-64 origin-top-right overflow-hidden rounded-lg border border-line bg-surface shadow-2xl focus:outline-none'>
+                <div className='border-b border-line px-4 py-3'>
+                  <p className='truncate text-sm font-semibold text-content'>{user?.name}</p>
+                  <p className='truncate text-xs text-content-muted'>{user?.email}</p>
+                </div>
+                <div className='p-2'>
                   <Menu.Item>
-                    {() => (
+                    {({ active }) => (
                         <button
                             onClick={() => navigate("/profile")}
-                            className={`text-content  group flex w-full items-center rounded-md px-2 py-2 text-base`}
+                            className={`group flex w-full items-center rounded-md px-3 py-2 text-sm font-medium ${
+                              active ? "bg-surface-muted text-content" : "text-content-secondary"
+                            }`}
                         >
                           <FaUser className='mr-2' aria-hidden='true' />
                           Профиль
@@ -64,10 +70,12 @@ const UserAvatar = () => {
                   </Menu.Item>
 
                   <Menu.Item>
-                    {() => (
+                    {({ active }) => (
                         <button
                             onClick={() => setOpenPassword(true)}
-                            className={`text-content  group flex w-full items-center rounded-md px-2 py-2 text-base`}
+                            className={`group flex w-full items-center rounded-md px-3 py-2 text-sm font-medium ${
+                              active ? "bg-surface-muted text-content" : "text-content-secondary"
+                            }`}
                         >
                           <FaUserLock className='mr-2' aria-hidden='true' />
                           Сменить пароль
@@ -76,10 +84,12 @@ const UserAvatar = () => {
                   </Menu.Item>
 
                   <Menu.Item>
-                    {() => (
+                    {({ active }) => (
                         <button
                             onClick={logoutHandler}
-                            className={`text-red-600 group flex w-full items-center rounded-md px-2 py-2 text-base`}
+                            className={`group flex w-full items-center rounded-md px-3 py-2 text-sm font-medium ${
+                              active ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300" : "text-rose-600"
+                            }`}
                         >
                           <IoLogOutOutline className='mr-2' aria-hidden='true' />
                           Выйти

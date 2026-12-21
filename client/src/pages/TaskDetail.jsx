@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import moment from "moment";
+import moment from "moment/moment";
 import {useState} from "react";
 import {FaBug, FaSpinner, FaTasks, FaThumbsUp, FaUser} from "react-icons/fa";
 import {GrInProgress} from "react-icons/gr";
@@ -11,12 +11,12 @@ import {
   MdOutlineMessage,
   MdTaskAlt,
 } from "react-icons/md";
-import {FiClock} from "react-icons/fi";
+import {FiArrowLeft, FiClock, FiEdit2, FiPaperclip} from "react-icons/fi";
 import {RxActivityLog} from "react-icons/rx";
 import {Link, useParams} from "react-router-dom";
 import {toast} from "sonner";
 import {Button, Loading, Tabs} from "../components";
-import {TaskColor, TaskHistory} from "../components/tasks";
+import {AddTask, TaskColor, TaskHistory} from "../components/tasks";
 import MentionInput from "../components/tasks/MentionInput";
 import {extractMentionIds} from "../utils/mentions";
 import {
@@ -28,6 +28,7 @@ import {
 import {getAssetName, isImageAsset, resolveAssetUrl} from "../utils/uploads";
 import {
   canUpdateTaskProgress,
+  canEditTask,
   formatDate,
   getCompletedSubTasks,
   getInitials,
@@ -47,9 +48,10 @@ const ICONS = {
 };
 
 const bgColor = {
-  high: "bg-red-200",
-  medium: "bg-yellow-200",
-  low: "bg-blue-200",
+  high: "bg-rose-50 dark:bg-rose-500/10",
+  medium: "bg-amber-50 dark:bg-amber-500/10",
+  normal: "bg-teal-50 dark:bg-teal-500/10",
+  low: "bg-teal-50 dark:bg-teal-500/10",
 };
 
 const TABS = [
@@ -65,7 +67,7 @@ const TASKTYPEICON = {
     </div>
   ),
   started: (
-    <div className='w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white'>
+    <div className='w-10 h-10 rounded-full bg-teal-600 flex items-center justify-center text-white'>
       <FaThumbsUp size={20} />
     </div>
   ),
@@ -85,7 +87,7 @@ const TASKTYPEICON = {
     </div>
   ),
   "in progress": (
-    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-violet-600 text-white'>
+    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-teal-600 text-white'>
       <GrInProgress size={16} />
     </div>
   ),
@@ -136,7 +138,7 @@ const renderWithMentions = (text = "", mentions = []) => {
 
   return text.split(pattern).map((part, index) =>
     names.some((name) => `@${name}` === part) ? (
-      <span className='font-semibold text-blue-400' key={index}>
+      <span className='font-semibold text-teal-400' key={index}>
         {part}
       </span>
     ) : (
@@ -214,7 +216,7 @@ const Activities = ({
   };
 
   return (
-    <div className='w-full flex gap-10 2xl:gap-20 min-h-screen px-10 py-8 bg-surface shadow rounded-md justify-between overflow-y-auto'>
+    <div className='ui-panel flex w-full flex-col gap-8 overflow-y-auto lg:flex-row lg:justify-between 2xl:gap-12'>
       <div className='w-full md:w-1/2'>
         <h4 className='text-content font-semibold text-lg mb-5'>Активности</h4>
         <div className='w-full space-y-0'>
@@ -234,7 +236,7 @@ const Activities = ({
         </h4>
         <div className='w-full flex flex-wrap gap-5'>
           {availableActivityTypes.map((item) => (
-            <div key={item.value} className='flex gap-2 items-center'>
+            <div key={item.value} className='flex flex-wrap gap-2 items-center'>
               <input
                 type='radio'
                 name='activityType'
@@ -264,7 +266,7 @@ const Activities = ({
               type='button'
               label='Добавить'
               onClick={handleSubmit}
-              className='bg-blue-600 text-content rounded'
+              className='bg-teal-600 text-white hover:bg-teal-500'
             />
           )}
         </div>
@@ -310,10 +312,15 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
   };
 
   return (
-    <div className='p-4 border border-line rounded'>
+    <div className='border-y border-line py-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div>
-          <p className='text-content-muted font-semibold text-sm'>КЛИЕНТСКАЯ ПРИЕМКА</p>
+          <p className='ui-kicker'>Клиентская приемка</p>
+          {task?.project?._id && (
+            <Link className='inline-block mt-2 text-sm text-brand hover:underline' to={`/projects/${task.project._id}/workspace?tab=control&view=readiness`}>
+              Проверить готовность к сдаче
+            </Link>
+          )}
           <p className='text-xs text-content-muted mt-1'>
             {review.requestedAt
               ? `Запрошена ${moment(review.requestedAt).fromNow()}`
@@ -332,7 +339,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
       </div>
 
       {review.note && (
-        <div className='mt-4 rounded bg-surface-muted p-3'>
+        <div className='mt-4 border-l-2 border-line pl-3'>
           <p className='text-xs text-content-muted'>Комментарий</p>
           <p className='text-sm text-content mt-1'>{review.note}</p>
         </div>
@@ -356,7 +363,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
                 ? "Комментарий к приемке"
                 : "Комментарий для клиента"
             }
-            className='bg-surface w-full border border-line outline-none p-3 rounded-md focus:ring-2 ring-blue-500 text-sm'
+            className='ui-input min-h-24'
           />
 
           <div className='flex flex-wrap gap-2'>
@@ -365,7 +372,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
                 type='button'
                 disabled={isLoading}
                 onClick={() => submitReview("pending")}
-                className='px-4 py-2 rounded bg-blue-600 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60'
+                className='ui-button ui-button-primary disabled:opacity-60'
               >
                 Отправить на приемку
               </button>
@@ -377,7 +384,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
                   type='button'
                   disabled={isLoading}
                   onClick={() => submitReview("approved")}
-                  className='px-4 py-2 rounded bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60'
+                  className='ui-button bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-60'
                 >
                   Подтвердить
                 </button>
@@ -385,7 +392,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
                   type='button'
                   disabled={isLoading}
                   onClick={() => submitReview("changes requested")}
-                  className='px-4 py-2 rounded bg-rose-600 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-60'
+                  className='ui-button ui-button-danger disabled:opacity-60'
                 >
                   Запросить доработки
                 </button>
@@ -399,6 +406,7 @@ const ReviewPanel = ({ canUpdateProgress, refetch, task, user }) => {
 };
 
 const TaskDetail = () => {
+  const [openEdit, setOpenEdit] = useState(false);
   const { id } = useParams();
   const { data, error, isLoading, refetch } = useGetSingleTaskQuery(id);
   const { user } = useSelector((state) => state.auth);
@@ -463,7 +471,7 @@ const TaskDetail = () => {
         </p>
         <div className='mt-5 flex flex-wrap justify-center gap-3'>
           <button
-            className='rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500'
+            className='rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500'
             onClick={() => refetch()}
             type='button'
           >
@@ -486,31 +494,37 @@ const TaskDetail = () => {
       : (getCompletedSubTasks(task?.subTasks) / task?.subTasks?.length) * 100;
 
   return (
-    <div className='w-full flex flex-col gap-3 mb-4 overflow-y-hidden'>
+    <div className='mb-4 flex w-full min-w-0 flex-col gap-5'>
       {/* task detail */}
-      <h1 className='text-2xl text-content-secondary font-bold'>{task?.title}</h1>
+      <div className='flex flex-wrap items-start justify-between gap-4'>
+        <div className='min-w-0 flex-1'>
+          <Link to={task.project?._id ? `/tasks?project=${task.project._id}` : '/tasks'} className='mb-3 inline-flex items-center gap-2 text-xs text-content-muted hover:text-brand'><FiArrowLeft />Задачи</Link>
+          <h1 className='text-2xl font-semibold leading-8 text-content'>{task?.title}</h1>
+        </div>
+        {canEditTask(user, task) && <button type='button' className='ui-button ui-button-secondary' onClick={() => setOpenEdit(true)}><FiEdit2 />Редактировать</button>}
+      </div>
       <Tabs tabs={TABS} setSelected={setSelected}>
         {selected === 0 ? (
           <>
-            <div className='w-full flex flex-col md:flex-row gap-5 2xl:gap-8 bg-surface shadow rounded-md px-8 py-8 overflow-y-auto'>
-              <div className='w-full md:w-1/2 space-y-8'>
-                <div className='flex items-center gap-5'>
+            <div className='ui-panel flex w-full flex-col gap-7 lg:flex-row'>
+              <div className='order-2 w-full min-w-0 space-y-6 lg:w-[340px] lg:shrink-0 lg:border-l lg:border-line lg:pl-7'>
+                <div className='flex flex-wrap items-center gap-3'>
                   <div
                     className={clsx(
-                      "flex gap-1 items-center text-base font-semibold px-3 py-1 rounded-full",
+                      "flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium",
                       PRIOTITYSTYELS[task?.priority],
                       bgColor[task?.priority]
                     )}
                   >
                     <span className='text-lg'>{ICONS[task?.priority]}</span>
-                    <span className='uppercase'>
-                      {PRIORITY_LABELS[task?.priority] || task?.priority} ПРИОРИТЕТ
+                    <span>
+                      {PRIORITY_LABELS[task?.priority] || task?.priority} приоритет
                     </span>
                   </div>
 
-                  <div className={clsx("flex items-center gap-2")}>
+                  <div className={clsx("flex items-center gap-2 rounded-md bg-surface-muted px-3 py-1.5 text-sm font-semibold text-content-secondary")}>
                     <TaskColor className={TASK_TYPE[task?.stage]} />
-                    <span className='text-content uppercase'>
+                    <span>
                       {STAGE_LABELS[task?.stage] || task?.stage}
                     </span>
                   </div>
@@ -538,8 +552,8 @@ const TaskDetail = () => {
                 </div>
 
                 {task?.project?.name && (
-                  <div className='p-4 border border-line rounded'>
-                    <p className='text-content-muted font-semibold text-sm'>ПРОЕКТ</p>
+                  <div className='rounded-lg border border-line bg-surface-muted/40 p-4'>
+                    <p className='ui-kicker'>Проект</p>
                     <p className='text-content mt-1'>
                       {task.project.code ? `${task.project.code} · ` : ""}
                       {task.project.name}
@@ -554,31 +568,29 @@ const TaskDetail = () => {
                   user={user}
                 />
 
-                <div className='flex items-center gap-8 p-4 border-y border-line'>
+                <div className='flex flex-wrap items-center gap-4 border-y border-line py-3 text-sm'>
                   <div className='space-x-2'>
-                    <span className='font-semibold'>Ассеты :</span>
+                    <span className='font-semibold'>Вложения:</span>
                     <span>{task?.assets?.length}</span>
                   </div>
                   <span className='text-content-secondary'>|</span>
                   <div className='space-x-2'>
-                    <span className='font-semibold'>Подзадачи :</span>
+                    <span className='font-semibold'>Подзадачи:</span>
                     <span>{task?.subTasks?.length}</span>
                   </div>
                 </div>
 
                 <div className='space-y-4 py-6'>
-                  <p className='text-content-muted font-semibold text-sm'>
-                    КОМАНДА ЗАДАЧИ
-                  </p>
+                  <p className='ui-kicker'>Команда задачи</p>
                   <div className='space-y-3'>
                     {task?.team?.map((m, index) => (
                       <div
                         key={index + m?._id}
-                        className='flex gap-4 py-2 items-center border-t border-line'
+                        className='flex items-center gap-3 border-b border-line py-3'
                       >
                         <div
                           className={
-                            "w-10 h-10 rounded-full text-white flex items-center justify-center text-sm -mr-1 bg-blue-600"
+                            "w-10 h-10 rounded-full text-white flex items-center justify-center text-sm -mr-1 bg-teal-600"
                           }
                         >
                           <span className='text-center'>
@@ -586,7 +598,7 @@ const TaskDetail = () => {
                           </span>
                         </div>
                         <div>
-                          <p className='text-lg font-semibold'>{m?.name}</p>
+                          <p className='font-semibold text-content'>{m?.name}</p>
                           <span className='text-content-muted'>{m?.title}</span>
                         </div>
                       </div>
@@ -596,9 +608,7 @@ const TaskDetail = () => {
                 {task?.subTasks?.length > 0 && (
                   <div className='space-y-4 py-6'>
                     <div className='flex items-center gap-5'>
-                      <p className='text-content-muted font-semibold text-sm'>
-                        ПОДЗАДАЧИ
-                      </p>
+                      <p className='ui-kicker'>Подзадачи</p>
                       <div
                         className={`w-fit h-8 px-2 rounded-full flex items-center justify-center text-white ${
                           percentageCompleted < 50
@@ -613,9 +623,9 @@ const TaskDetail = () => {
                     </div>
                     <div className='space-y-8'>
                       {task?.subTasks?.map((el, index) => (
-                        <div key={index + el?._id} className='flex gap-3'>
-                          <div className='w-10 h-10 flex items-center justify-center rounded-full bg-violet-200'>
-                            <MdTaskAlt className='text-violet-600' size={26} />
+                        <div key={index + el?._id} className='flex gap-3 rounded-lg border border-line bg-surface-muted/30 p-3'>
+                          <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-teal-100 dark:bg-teal-500/10'>
+                            <MdTaskAlt className='text-teal-600' size={26} />
                           </div>
 
                           <div className='space-y-1'>
@@ -624,7 +634,7 @@ const TaskDetail = () => {
                                 {formatDate(el?.date)}
                               </span>
 
-                              <span className='px-2 py-0.5 text-center text-sm rounded-full bg-violet-100 text-violet-700 font-semibold lowercase'>
+                              <span className='px-2 py-0.5 text-center text-sm rounded-full bg-teal-100 text-teal-700 font-semibold lowercase'>
                                 {el?.tag}
                               </span>
 
@@ -673,17 +683,19 @@ const TaskDetail = () => {
                 )}
               </div>
 
-              <div className='w-full md:w-1/2 space-y-3'>
+              <div className='order-1 w-full min-w-0 flex-1 space-y-5'>
                 {task?.description && (
                   <div className='mb-10'>
-                    <p className='text-lg font-semibold'>ОПИСАНИЕ ЗАДАЧИ</p>
-                    <div className='w-full'>{task?.description}</div>
+                    <p className='ui-kicker'>Описание задачи</p>
+                    <div className='mt-4 w-full whitespace-pre-wrap text-sm leading-7 text-content-secondary'>
+                      {task?.description}
+                    </div>
                   </div>
                 )}
 
                 {task?.assets?.length > 0 && (
                   <div className='pb-10'>
-                    <p className='text-lg font-semibold'>ВЛОЖЕНИЯ</p>
+                    <p className='ui-kicker'>Вложения</p>
                     <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-4'>
                       {task?.assets?.map((el) =>
                         // Раньше любой файл рендерился как картинка, поэтому
@@ -697,19 +709,20 @@ const TaskDetail = () => {
                           >
                             <img
                               alt={getAssetName(el)}
-                              className='w-full rounded h-auto md:h-44 2xl:h-52 cursor-pointer object-cover transition-all duration-300 hover:opacity-90'
+                              className='h-auto w-full cursor-pointer rounded-lg border border-line object-cover transition-all duration-300 hover:opacity-90 md:h-44 2xl:h-52'
                               src={resolveAssetUrl(el)}
                             />
                           </a>
                         ) : (
                           <a
-                            className='flex items-center gap-2 rounded-md bg-surface-muted px-3 py-3 text-sm text-blue-300 hover:underline'
+                            className='flex items-center gap-2 rounded-md border border-line bg-surface-muted px-3 py-3 text-sm text-teal-600 hover:underline dark:text-teal-300'
                             href={resolveAssetUrl(el)}
                             key={el}
                             rel='noreferrer'
                             target='_blank'
                           >
-                            📄 <span className='truncate'>{getAssetName(el)}</span>
+                            <FiPaperclip className='shrink-0' />
+                            <span className='truncate'>{getAssetName(el)}</span>
                           </a>
                         )
                       )}
@@ -719,7 +732,7 @@ const TaskDetail = () => {
 
                 {task?.links?.length > 0 && (
                   <div className=''>
-                    <p className='text-lg font-semibold'>ДОПОЛНИТЕЛЬНЫЕ ССЫЛКИ</p>
+                    <p className='ui-kicker'>Дополнительные ссылки</p>
                     <div className='w-full flex flex-col gap-4'>
                       {task?.links?.map((el, index) => (
                         <a
@@ -727,7 +740,7 @@ const TaskDetail = () => {
                           href={el}
                           target='_blank'
                           rel='noreferrer'
-                          className='text-blue-600 hover:underline'
+                          className='text-teal-600 hover:underline'
                         >
                           {el}
                         </a>
@@ -750,6 +763,7 @@ const TaskDetail = () => {
           <TaskHistory id={id} />
         )}
       </Tabs>
+      {openEdit && <AddTask open={openEdit} setOpen={setOpenEdit} task={task} onCreated={refetch} />}
     </div>
   );
 };

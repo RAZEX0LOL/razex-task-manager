@@ -12,10 +12,11 @@
     "seed:admin": "node scripts/seedAdmin.js",
     "seed:demo": "node scripts/seedDemo.js",
     "test": "bun run test:unit && bun run test:integration",
-    "test:unit": "node --test test/*.test.js tests/rateLimit.test.js",
-    "test:integration": "node --test tests/apiIntegration.test.js",
+    "test:unit": "node --test test/*.test.js tests/rateLimit.test.js tests/planning.test.js tests/governance.test.js tests/assistantErrors.test.js tests/assistantResponse.test.js tests/meetingProtocol.test.js",
+    "test:integration": "node --test tests/apiIntegration.test.js tests/workspaceIntegration.test.js tests/governanceIntegration.test.js tests/assistantIntegration.test.js tests/showcaseSeed.test.js",
     "test:api": "node --test tests/apiSmoke.test.js",
-    "check": "node scripts/check-syntax.mjs && bun run test:unit"
+    "check": "node scripts/check-syntax.mjs && bun run test:unit",
+    "seed:showcase": "node scripts/seedShowcase.js"
   },
   "author": "Rasul Khattaev",
   "license": "UNLICENSED",
@@ -23,19 +24,22 @@
     "node": ">=20.19 <25"
   },
   "dependencies": {
+    "@dagrejs/graphlib": "^4.0.5",
     "bcryptjs": "^2.4.3",
-    "cookie-parser": "^1.4.7",
     "cookie": "^1.1.1",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "express-async-handler": "^1.2.0",
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
+    "livekit-server-sdk": "^2.19.1",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "openai": "^4.104.0",
-    "ws": "^8.23.4"
+    "ws": "^8.23.4",
+    "zod": "^3.25.76"
   }
 }

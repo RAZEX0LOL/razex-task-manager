@@ -1,13 +1,14 @@
 import clsx from "clsx";
 
-const Button = ({ className, label, type, onClick = () => {}, icon }) => {
+const Button = ({ className, label, type, onClick = () => {}, icon, ...props }) => {
   return (
     <button
       type={type || "button"}
-      className={clsx("px-3 py-2 outline-none rounded", className)}
+      className={clsx("ui-button focus:ring-teal-500/10", className)}
       onClick={onClick}
+      {...props}
     >
-      <span>{label}</span>
+      {label && <span>{label}</span>}
 
       {icon && icon}
     </button>

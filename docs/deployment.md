@@ -4,7 +4,7 @@
 
 1. Install dependencies in `client` and `server`.
 2. Create both `.env` files from their `.env.example` templates.
-3. Set a unique JWT secret and start MongoDB.
+3. Set a unique JWT secret and start MongoDB. For demo data, set `DEMO_PASSWORD` (16+ characters) in `server/.env`.
 4. Seed an administrator or the full demo scenario.
 5. Start the API and client in separate terminals.
 
@@ -14,6 +14,7 @@ bun install --cwd server --frozen-lockfile
 cp client/.env.example client/.env
 cp server/.env.example server/.env
 chmod 600 client/.env server/.env
+# Set JWT_SECRET and DEMO_PASSWORD in server/.env first.
 docker compose up -d mongo
 bun run --cwd server seed:demo
 bun run dev:server

@@ -1,5 +1,12 @@
 const SYSTEM_ROLES = ["admin", "manager", "employee", "client"];
 
+export const SYSTEM_ROLE_LABELS = {
+  admin: "Администратор",
+  manager: "Руководитель",
+  employee: "Сотрудник",
+  client: "Заказчик",
+};
+
 const normalizeSystemRole = (user) => {
   const role = user?.systemRole?.toString?.().trim().toLowerCase();
 

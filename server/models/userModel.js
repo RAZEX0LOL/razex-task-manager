@@ -19,6 +19,8 @@ const userSchema = new Schema(
     capacity: { type: Number, default: 5, min: 1, max: 20 },
     // Недельная ёмкость в часах — база для расчёта загрузки по трудоёмкости.
     weeklyCapacityHours: { type: Number, default: 40, min: 1, max: 80 },
+    workDays: { type: [Number], default: [1, 2, 3, 4, 5] },
+    timeOff: [{ start: Date, end: Date }],
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     isAdmin: { type: Boolean, default: false },

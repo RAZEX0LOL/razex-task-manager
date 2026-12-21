@@ -36,6 +36,19 @@ const projectSchema = new Schema(
     slaDays: { type: Number, min: 1, default: 7 },
     milestones: [milestoneSchema],
     isArchived: { type: Boolean, default: false },
+    planningVersion: { type: Number, default: 0 },
+    appliedPlanImports: { type: [String], default: [] },
+    appliedDecisions: { type: [String], default: [] },
+    plan: [{
+      task: { type: Schema.Types.ObjectId, ref: "Task", required: true },
+      dependencies: [{ type: Schema.Types.ObjectId, ref: "Task" }],
+      earliestStart: Date,
+      criteria: { type: String, default: "", maxlength: 5000 },
+    }],
+    aiSettings: {
+      enabled: { type: Boolean, default: false },
+      dailyLimit: { type: Number, default: 20, min: 0, max: 200 },
+    },
   },
   { timestamps: true }
 );
